@@ -1,0 +1,33 @@
+# Python
+venv/
+.venv/
+__pycache__/
+*.pyc
+*.pyo
+*.egg-info/
+dist/
+build/
+
+# Streamlit
+.streamlit/secrets.yaml
+.streamlit/config.toml
+
+# Data files
+# data/*.bak
+# 민감 데이터가 포함된 파일은 별도로 관리 (필요 시 .gitignore에 추가)
+
+# OS
+Thumbs.db
+.DS_Store
+데스크톱.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 임시/로그
+tmp/
+logs/
+*.log
