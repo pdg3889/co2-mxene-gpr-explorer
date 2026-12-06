@@ -2,14 +2,7 @@
 # app.py
 # CO₂ 포집 소재 탐색 웹 서비스 (Streamlit)
 # ============================================================
-# 구성:
-#   - 사이드바: 프로젝트 안내 + 기능 메뉴 + 전역 설정
-#   - 메인: 선택한 기능의 입력/실행/결과/다운로드
-#
-# 연결:
-#   - model.py의 GPRManager, 검증, 추천 함수들을 호출
-#   - @st.cache_resource로 GPRManager 인스턴스 유지
-#   - 세션 내 데이터 수정 가능 (앱 재시작 시 파일 기준으로 초기화)
+# 스타일: 프리미엄 다크 사이언티스트 SaaS (랜딩페이지 연동)
 # ============================================================
 
 import json
@@ -25,89 +18,380 @@ import streamlit as st
 
 
 # ============================================================
-# 0. 페이지 설정 & 캐시
+# 0. 페이지 설정 & 컬러
 # ============================================================
 
 st.set_page_config(
-    page_title="CO₂ MXene 탐색기",
+    page_title="REACT — CO₂ MXene 탐색기",
     page_icon="🌍",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
+# 컬러 (landing.py와 동일)
+C_BG           = "#031A17"
+C_BG_SECTION   = "#08251F"
+C_CARD         = "#0D2924"
+C_PRIMARY      = "#1D3D36"
+C_PRIMARY_MED  = "#264D3F"
+C_EMERALD      = "#B5F36D"
+C_EMERALD_SOFT = "rgba(181, 243, 109, 0.12)"
+C_ACCENT       = "#7BC6A0"
+C_TEXT         = "#F4F7F4"
+C_TEXT_SEC     = "#AABAB3"
+C_BORDER       = "rgba(120, 210, 160, 0.2)"
+BRAND = "REACT"
+
+# ============================================================
+# CSS Injection — 랜딩페이지와 동일한 프리미엄 다크 테마
+# ============================================================
+
+def inject_dashboard_css():
+    st.markdown(f"""
+    <style>
+    /* === 전역 오버라이드: 바탕색 따라 글자색 자동 조절 === */
+    #root, .stApp, .stAppViewContainer, .appview-container, .main, html, body {{
+        background: {C_BG} !important;
+        background-color: {C_BG} !important;
+        color: {C_TEXT} !important;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif !important;
+    }}
+    .stMarkdown, .st-emotion-cache-1v0fnbn, .element-container {{
+        background: transparent !important;
+    }}
+    /* 일반 콘텐츠는 부모 배경 따라 자동 조절 (inherit) */
+    div, p, span, li, td, th, h1, h2, h3, h4, h5, h6 {{
+        color: inherit !important;
+    }}
+    /* 카드/패널류는 배경색이 밝으면 글자 검정, 어두우면 글자 흰색 — inherit로 자동 */
+    .stCard, .stDataFrame, .stTable, .stMetric, .stAlert, .stInfo, .stSuccess, .stWarning, .stError {{
+        color: inherit !important;
+    }}
+    /* 모든 input, label, select 텍스트 흰색 강제 (메인 콘텐츠) */
+    input, select, textarea, label, .stTextInput, .stNumberInput, .stSelectbox, .stRadio, .stSlider {{
+        color: {C_TEXT} !important;
+    }}
+    input::placeholder, textarea::placeholder {{
+        color: {C_TEXT_SEC} !important;
+    }}
+    /* Styled components */
+    .stTextInput > div > div > input,
+    .stNumberInput > div > div > input,
+    .stSelectbox > div > div > div > div,
+    .stRadio > label,
+    .stCheckbox > label,
+    .stSlider > div > div > div > div > div {{
+        color: {C_TEXT} !important;
+    }}
+    /* 데이터프레임, 메트릭, 테이블 텍스트 */
+    .stDataFrame, .stTable, .stMetric, .stDataframeElement {{
+        color: {C_TEXT} !important;
+    }}
+    .stDataFrame div, .stTable div {{
+        color: {C_TEXT} !important;
+    }}
+    th, td {{
+        color: {C_TEXT} !important;
+    }}
+    /* 경고/정보 박스 텍스트 */
+    .stAlert, .stInfo, .stSuccess, .stWarning, .stError {{
+        color: {C_TEXT_SEC} !important;
+    }}
+    .stAlert p, .stInfo p, .stSuccess p, .stWarning p, .stError p {{
+        color: {C_TEXT_SEC} !important;
+    }}
+
+    /* === 스크롤바 === */
+    ::-webkit-scrollbar {{ width: 8px; height: 8px; }}
+    ::-webkit-scrollbar-track {{ background: {C_BG} !important; }}
+    ::-webkit-scrollbar-thumb {{ background: {C_PRIMARY} !important; border-radius: 4px; }}
+    ::-webkit-scrollbar-thumb:hover {{ background: {C_PRIMARY_MED} !important; }}
+
+    /* === 사이드바 === */
+    section.main .stSidebar .sidebar-content {{
+        background: {C_BG_SECTION} !important;
+        border-right: 1px solid {C_BORDER} !important;
+    }}
+    .stSidebar .st-emotion-cache-1w0blyl {{
+        background: {C_BG_SECTION} !important;
+    }}
+    .stSidebar h1, .stSidebar h2, .stSidebar h3, .stSidebar h4 {{
+        color: {C_EMERALD} !important;
+        font-weight: 700 !important;
+    }}
+    .stSidebar .stMarkdown {{
+        color: {C_TEXT_SEC} !important;
+    }}
+    .stSidebar .st-emotion-cache-1qg01th {{
+        border-color: {C_BORDER} !important;
+    }}
+    .stSidebar .stRadio > label {{
+        color: {C_TEXT} !important;
+        border-radius: 8px !important;
+        padding: 0.5rem 1rem !important;
+        margin-bottom: 0.4rem !important;
+    }}
+    .stSidebar .stRadio > label:hover {{
+        background: {C_PRIMARY} !important;
+        border-color: {C_EMERALD} !important;
+    }}
+    .stSidebar .stRadio > label:has(input:checked) {{
+        background: {C_PRIMARY} !important;
+        border-color: {C_EMERALD} !important;
+        color: {C_EMERALD} !important;
+    }}
+    .stSidebar .stButton > button {{
+        background: {C_PRIMARY} !important;
+        color: {C_TEXT} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 8px !important;
+        padding: 0.5rem 1rem !important;
+    }}
+    .stSidebar .stButton > button:hover {{
+        background: {C_PRIMARY_MED} !important;
+        border-color: {C_EMERALD} !important;
+    }}
+    .stSidebar .stSlider {{
+        background: {C_PRIMARY} !important;
+    }}
+    .stSidebar .stNumberInput > div > div > input {{
+        background: {C_PRIMARY} !important;
+        color: {C_TEXT} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 6px !important;
+    }}
+
+    /* === 메트릭 카드 === */
+    .stMetric {{
+        background: {C_CARD} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 12px !important;
+        padding: 1rem !important;
+        color: {C_TEXT} !important;
+    }}
+    .stMetric > div > div:nth-child(1) {{
+        color: {C_TEXT_SEC} !important;
+        font-size: 0.85rem !important;
+    }}
+    .stMetric > div > div:nth-child(2) {{
+        color: {C_EMERALD} !important;
+        font-size: 1.8rem !important;
+        font-weight: 800 !important;
+    }}
+
+    /* === 데이터프레임 === */
+    .stDataFrame {{
+        background: {C_CARD} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 12px !important;
+        color: {C_TEXT} !important;
+    }}
+    .stDataFrame ::-webkit-scrollbar {{ width: 6px; height: 6px; }}
+    .stDataFrame ::-webkit-scrollbar-track {{ background: {C_PRIMARY} !important; }}
+    .stDataFrame ::-webkit-scrollbar-thumb {{ background: {C_PRIMARY_MED} !important; border-radius: 3px; }}
+
+    /* === 탭 === */
+    .stTabs {{
+        border-bottom: 1px solid {C_BORDER} !important;
+    }}
+    .stTabs > button {{
+        background: {C_PRIMARY} !important;
+        color: {C_TEXT_SEC} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 8px 8px 0 0 !important;
+        padding: 0.75rem 1.5rem !important;
+        font-weight: 600 !important;
+    }}
+    .stTabs > button:hover {{
+        background: {C_PRIMARY_MED} !important;
+        color: {C_TEXT} !important;
+    }}
+    .stTabs > button.active {{
+        background: {C_PRIMARY} !important;
+        color: {C_EMERALD} !important;
+        border-color: {C_EMERALD} !important;
+    }}
+
+    /* === 버튼 === */
+    .stButton > button {{
+        background: {C_PRIMARY} !important;
+        color: {C_TEXT} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 10px !important;
+        padding: 0.7rem 1.5rem !important;
+        font-weight: 600 !important;
+        transition: all 0.25s !important;
+    }}
+    .stButton > button:hover {{
+        background: {C_PRIMARY_MED} !important;
+        border-color: {C_EMERALD} !important;
+        box-shadow: 0 0 20px rgba(181,243,109,0.15) !important;
+    }}
+    .stButton > button[data-baseweb="base-button-primary"] {{
+        background: linear-gradient(135deg, {C_EMERALD}, #A8E05A) !important;
+        color: #031A17 !important;
+        border: none !important;
+        font-weight: 800 !important;
+        box-shadow: 0 4px 20px rgba(181,243,109,0.25) !important;
+    }}
+    .stButton > button[data-baseweb="base-button-primary"]:hover {{
+        box-shadow: 0 6px 30px rgba(181,243,109,0.35) !important;
+        transform: translateY(-1px) !important;
+    }}
+    .stButton > button[data-baseweb="base-button-danger"] {{
+        background: rgba(255,100,100,0.15) !important;
+        color: #FF6B6B !important;
+        border: 1px solid rgba(255,100,100,0.3) !important;
+    }}
+
+    /* === 익스팬더 === */
+    .stExpander {{
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 12px !important;
+        background: {C_CARD} !important;
+        color: {C_TEXT} !important;
+    }}
+    .stExpander > summary {{
+        color: {C_EMERALD} !important;
+        font-weight: 600 !important;
+        padding: 1rem !important;
+    }}
+    .stExpander > div {{
+        background: {C_CARD} !important;
+        border-top: 1px solid {C_BORDER} !important;
+        color: {C_TEXT} !important;
+    }}
+
+    /* === 토글 === */
+    .stToggle > label {{
+        color: {C_TEXT} !important;
+    }}
+    .stToggle > div > div {{
+        background: {C_PRIMARY} !important;
+    }}
+
+    /* === info/warning/success 박스 === */
+    .stAlert {{
+        background: {C_CARD} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 12px !important;
+        color: {C_TEXT} !important;
+        padding: 1rem 1.25rem !important;
+    }}
+    .stAlert > div > div {{
+        color: {C_TEXT_SEC} !important;
+    }}
+    .stAlert[data-testid="stAlert"] > div > div > svg {{
+        color: {C_EMERALD} !important;
+    }}
+    div[data-testid="stAlert"] > div > div > div {{
+        color: {C_TEXT_SEC} !important;
+    }}
+
+    /* === 폼 요소 === */
+    input, select, textarea {{
+        background: {C_PRIMARY} !important;
+        color: {C_TEXT} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 8px !important;
+        padding: 0.5rem 0.75rem !important;
+    }}
+    input:focus, select:focus, textarea:focus {{
+        border-color: {C_EMERALD} !important;
+        box-shadow: 0 0 0 2px rgba(181,243,109,0.15) !important;
+    }}
+
+    /* === 선택박스 === */
+    .stSelectbox > div > div > div > div {{
+        background: {C_PRIMARY} !important;
+        color: {C_TEXT} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 8px !important;
+    }}
+    .stSelectbox > div > div > div > div:hover {{
+        border-color: {C_EMERALD} !important;
+    }}
+
+    /* === Plotly 차트 컨테이너 === */
+    .plotly-graph-div {{
+        background: {C_CARD} !important;
+        border: 1px solid {C_BORDER} !important;
+        border-radius: 12px !important;
+        padding: 1rem !important;
+    }}
+
+    /* === 컬럼 간격 === */
+    .st-emotion-cache-qt983w {{
+        gap: 1.5rem !important;
+    }}
+    /* === 바탕색에 따른 글자색 자동 조절 === */
+    .stApp, .main, .appview-container, body, #root {{
+        color: {C_TEXT} !important;
+    }}
+    /* 밝은 배경(카드 등)에는 어두운 글자 */
+    .stCard, .stDataFrame, .stTable, .stMetric, .stAlert,
+    div[style*="background:{C_CARD}"], div[style*="background:#0D2924"],
+    div[style*="background:rgba(13,41,36"], div[style*="background-color:{C_CARD}"],
+
+    /* 일반 패널/카드류 - 상속된 배경 따라 자동 조절 */
+    .element-container, .stMarkdown, p, div, span, li, td, th,
+    h1, h2, h3, h4, h5, h6 {{
+        color: inherit !important;
+    }}
+
+    </style>
+    """, unsafe_allow_html=True)
+
+
+inject_dashboard_css()
+
+
+# ============================================================
+# 캐시 & 초기 데이터
+# ============================================================
 
 @st.cache_resource
 def get_gpr_manager():
-    """
-    GPRManager 인스턴스를 캐시하여 앱 재실행 시에도 유지.
-    데이터 편집/재학습은 이 인스턴스 위에서 수행.
-    앱 재시작(새로고침/재접속) 시 파일 기준으로 다시 로드됨 → 세션only 정책과 일치.
-    """
     mgr = model.GPRManager()
     mgr.load_all()
+    mgr.train_all()  # 앱 시작 시 기체별 모델 자동 학습
     return mgr
 
-
-# 최초 1회: 데이터 템플릿 보장
 model.initialize_data_files()
-
-# GPRManager 로드
 gpr = get_gpr_manager()
 
-# ============================================================
-# 1. 전역 상태 & 헬퍼
-# ============================================================
-
-# 세션 분석 결과 저장 (종합 보고서용)
 if "analysis_results" not in st.session_state:
     st.session_state.analysis_results = []
-
-# 현재 세션에서 데이터 편집이 있었는지 추적 (재학습 트리거용)
 if "data_dirty" not in st.session_state:
     st.session_state.data_dirty = False
 
 
+# ============================================================
+# 헬퍼 함수
+# ============================================================
+
 def reset_gpr_cache():
-    """GPRManager 캐시를 초기화하고 다시 로드+학습."""
     get_gpr_manager.clear()
-    # 파이썬 가비지 컬렉션 + 다음 get_gpr_manager() 호출에서 새로 생성
-    # 단, st.cache_resource는 키 기반으로 동작하므로 clear() 후 재호출 필요
     global gpr
     gpr = get_gpr_manager()
-    # 데이터 편집 후 재학습은 각 기능에서 명시적으로 처리
-
 
 def get_composition_options():
-    """조성 선택용 리스트: (id, name) 튜플."""
     return [(c["id"], c["name"]) for c in gpr.compositions]
 
-
 def get_gases():
-    """기체 선택지."""
     return model.VALID_GASES
 
-
 def fmt_energy(val):
-    """흡착에너지 표시 포맷."""
     if val is None:
         return "—"
     return f"{val:.4f} eV"
-
 
 def fmt_std(val):
-    """표준편차 표시 포맷."""
     if val is None:
         return "—"
     return f"{val:.4f} eV"
 
-
 def add_to_session_history(title, result_type, data):
-    """
-    세션 분석 기록 저장.
-    - title: 분석 제목 (예: "C5 CO₂ 흡착에너지 예측")
-    - result_type: 결과 유형 태그
-    - data: 결과 dict 또는 DataFrame 등
-    """
     st.session_state.analysis_results.append({
         "timestamp": datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"),
         "title": title,
@@ -116,199 +400,412 @@ def add_to_session_history(title, result_type, data):
     })
 
 
-# ============================================================
-# 2. 사이드바
-# ============================================================
+def section_label(text):
+    """섹션 라벨 (랜딩페이지 스타일)"""
+    return f"""
+    <div style="display:inline-flex;align-items:center;gap:0.4rem;
+        font-size:0.75rem;font-weight:600;color:{C_EMERALD};
+        text-transform:uppercase;letter-spacing:0.1em;margin-bottom:1rem">
+        {text}
+        <span style="width:20px;height:2px;background:{C_EMERALD};display:inline-block"></span>
+    </div>
+    """
 
-st.sidebar.title("🌍 CO₂ MXene 탐색기")
-st.sidebar.markdown("""
-**DFT 계산 결과 기반 AI(GPR) 소재 탐색 웹 서비스**
+def card(title, body, accent="emerald"):
+    """카드 컴포넌트"""
+    border_color = "rgba(255,100,100,0.3)" if accent == "red" else C_BORDER
+    top_color = "#FF6B6B" if accent == "red" else C_EMERALD
+    return f"""
+    <div style="background:{C_CARD};border:1px solid {border_color};
+        border-radius:14px;padding:1.5rem;position:relative;overflow:hidden;margin-bottom:1.5rem">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;
+            background:linear-gradient(90deg,transparent,{top_color},transparent);
+            opacity:0;transition:opacity 0.3s"></div>
+        <h3 style="font-size:1.1rem;font-weight:700;color:{C_TEXT};margin-bottom:0.75rem">{title}</h3>
+        {body}
+    </div>
+    """
 
-MXene 표면의 O·F·OH 조성비에 따른 CO₂, H₂O, SO₂ 흡착에너지를
-Gaussian Process Regression으로 예측하고, 유망 조성과 추가 계산 후보를 추천합니다.
-
-> ⚠️ 이 서비스는 **DFT 계산을 대체하지 않습니다.**  
-> 예측 결과는 참고용이며, 실제 흡착 특성은 DFT 계산 및 실험으로 확인해야 합니다.
-""")
-
-# ---- 기능 메뉴 ----
-st.sidebar.subheader("🔍 분석 기능")
-
-menu_options = {
-    "🏠 개요": "home",
-    "📊 데이터 관리": "data",
-    "🧠 모델 상태": "model_status",
-    "🔮 흡착에너지 예측": "predict",
-    "⚖️ 3기체 비교": "compare",
-    "⭐ 유망 조성 추천": "recommend_promise",
-    "🔬 DFT 계산 후보 추천": "recommend_dft",
-    "📥 다운로드": "download",
-}
-
-choice = st.sidebar.radio("원하는 기능을 선택하세요", list(menu_options.keys()))
-menu_key = menu_options[choice]
-
-# ---- 전역 설정 (가중치/임계값) ----
-st.sidebar.markdown("---")
-st.sidebar.subheader("⚙️ 설정")
-
-w_sel = st.sidebar.slider(
-    "선택성 가중치 (w_sel)",
-    min_value=0.0, max_value=5.0, value=model.DEFAULT_W_SEL, step=0.1,
-    help="클수록 CO₂ vs 경쟁 기체 상대 지표가 순위를 더 좌우합니다.",
-)
-w_unc = st.sidebar.slider(
-    "불확실성 페널티 (w_unc)",
-    min_value=0.0, max_value=5.0, value=model.DEFAULT_W_UNC, step=0.1,
-    help="클수록 예측 Uncertainty가 높은 조성이 더 많이 걸러집니다.",
-)
-k_ucb = st.sidebar.slider(
-    "UCB 불확실성 계수 (k)",
-    min_value=0.0, max_value=5.0, value=model.DEFAULT_K_UCB, step=0.1,
-    help="클수록 불확실성을 더 중시하여 탐색 중심 추천이 됩니다.",
-)
-threshold_std = st.sidebar.number_input(
-    "Uncertainty 임계값 (eV)",
-    min_value=0.0, max_value=1.0, value=model.UNCERTAINTY_LOW_MAX, step=0.01,
-    help="'불확실성 높음' 기준. 실제 데이터로 학습 후 조정하세요.",
-)
-
-# ---- 데이터 현황 ----
-st.sidebar.markdown("---")
-st.sidebar.subheader("📈 데이터 현황")
-
-summary = model.get_data_summary(gpr)
-c1, c2, c3 = st.sidebar.columns(3)
-c1.metric("정의된 조성", summary["compositions_count"])
-c2.metric("총 데이터 행", summary["total_rows"])
-c3.metric("수치 입력 행", summary["filled_rows"])
-
-st.sidebar.markdown("기체별 학습 데이터:")
-for gas in model.VALID_GASES:
-    info = summary["per_gas"][gas]
-    has_model = "✅" if info["model_exists"] else "❌"
-    st.sidebar.text(f"  {gas}: {info['count']}개 {has_model}")
-
-# LOO-CV 결과 요약 (검증 기반)
-st.sidebar.markdown("---")
-st.sidebar.subheader("🔬 LOO-CV 예측 정밀도 (참고)")
-st.sidebar.markdown(
-    "Leave-One-Out 교차검증 결과 (n=7, 제한적):\n"
-    "- CO₂: MAE ≈ 0.12 eV, RMSE ≈ 0.18 eV\n"
-    "- H₂O: MAE ≈ 0.25 eV, RMSE ≈ 0.34 eV\n"
-    "- SO₂: MAE ≈ 0.41 eV, RMSE ≈ 0.54 eV\n"
-    "※ 재대입 오차(≈0.0001 eV)와 실제 예측 정밀도는 크게 다름."
-)
-st.sidebar.markdown(
-    "⚠️ 유의사항:\n"
-    "- 표본 n=7로 통계적 신뢰도 제한적\n"
-    "- 학습 데이터와 먼 조성(외삽) 성능은 불확실\n"
-    "- 특히 C5(O:F=50:50) 주변에서 LOO-CV 오차 큼"
-)
 
 # ============================================================
-# 4. 각 화면 구현 (함수 정의)
+# 사이드바
+# ============================================================
+
+with st.sidebar:
+    st.markdown(f"""
+    <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;padding-bottom:1rem;
+        border-bottom:1px solid {C_BORDER}">
+        <svg width="32" height="32" viewBox="0 0 40 40" fill="none" style="flex-shrink:0">
+            <path d="M20 4L36 12V28L20 36L4 28V12L20 4Z" stroke="{C_EMERALD}" stroke-width="1.5" fill="rgba(181,243,109,0.1)"/>
+            <circle cx="20" cy="20" r="4" fill="{C_EMERALD}"/>
+            <circle cx="14" cy="12" r="2.5" fill="rgba(120,210,160,0.6)"/>
+            <circle cx="26" cy="12" r="2.5" fill="rgba(120,210,160,0.6)"/>
+            <circle cx="14" cy="28" r="2.5" fill="rgba(120,210,160,0.6)"/>
+            <circle cx="26" cy="28" r="2.5" fill="rgba(120,210,160,0.6)"/>
+            <line x1="14" y1="12" x2="20" y2="20" stroke="rgba(120,210,160,0.4)" stroke-width="1"/>
+            <line x1="26" y1="12" x2="20" y2="20" stroke="rgba(120,210,160,0.4)" stroke-width="1"/>
+            <line x1="14" y1="28" x2="20" y2="20" stroke="rgba(120,210,160,0.4)" stroke-width="1"/>
+            <line x1="26" y1="28" x2="20" y2="20" stroke="rgba(120,210,160,0.4)" stroke-width="1"/>
+        </svg>
+        <div>
+            <div style="font-size:1.2rem;font-weight:800;letter-spacing:-0.03em;color:{C_TEXT}">{BRAND}</div>
+            <div style="font-size:0.65rem;font-weight:600;color:{C_EMERALD};background:{C_EMERALD_SOFT};
+                border:1px solid rgba(181,243,109,0.3);padding:0.15rem 0.5rem;border-radius:999px;
+                letter-spacing:0.1em;text-transform:uppercase">AI × DFT</div>
+        </div>
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown(f"""
+    <div style="font-size:0.9rem;line-height:1.6;color:{C_TEXT_SEC}">
+        <strong style="color:{C_TEXT}">DFT 계산 결과 기반 AI(GPR) 소재 탐색 웹 서비스</strong><br><br>
+        MXene 표면의 O·F·OH 조성비에 따른 CO₂, H₂O, SO₂ 흡착에너지를<br>
+        Gaussian Process Regression으로 예측하고,<br>
+        유망 조성과 추가 계산 후보를 추천합니다.
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    menu_options = {
+        "🏠 개요": "home",
+        "📊 데이터 관리": "data",
+        "🧠 모델 상태": "model_status",
+        "🔮 흡착에너지 예측": "predict",
+        "⚖️ 3기체 비교": "compare",
+        "⭐ 유망 조성 추천": "recommend_promise",
+        "🔬 DFT 계산 후보 추천": "recommend_dft",
+        "📥 다운로드": "download",
+    }
+
+    choice = st.radio("원하는 기능을 선택하세요", list(menu_options.keys()))
+    menu_key = menu_options[choice]
+
+    st.markdown("---")
+
+    # === 설정 섹션 (각 파라미터 의미 설명 포함) ===
+    st.markdown(section_label("설정 — 추천 기준 조절"), unsafe_allow_html=True)
+
+    st.markdown(f"""
+    <div style="font-size:0.75rem;color:{C_TEXT_SEC};line-height:1.5;margin-bottom:0.75rem">
+        아래 4개 수치는 <strong style="color:{C_EMERALD}">추천 계산식</strong>에 들어가는 가중치입니다.
+        조절하면 추천 결과가 실시간 바뀝니다.
+    </div>
+    """, unsafe_allow_html=True)
+
+    # w_sel 카드
+    st.markdown(f"""
+    <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+        padding:0.75rem 1rem;margin-bottom:0.75rem">
+        <div style="font-size:0.8rem;font-weight:700;color:{C_TEXT};margin-bottom:0.2rem">① w_sel — 선택성 가중치</div>
+        <div style="font-size:0.75rem;color:{C_TEXT_SEC};line-height:1.4;margin-bottom:0.2rem">
+            CO₂가 H₂O·SO₂보다 <strong style="color:{C_EMERALD}">상대적으로 더 강한</strong> 조성을 우대하는 정도
+        </div>
+        <div style="font-size:0.7rem;color:{C_TEXT_SEC};line-height:1.3">
+            <strong style="color:{C_TEXT}">0:</strong> 선택성 무시 (CO₂ 강도만) &nbsp;|&nbsp; 
+            <strong style="color:{C_TEXT}">↑:</strong> CO₂ 우위 조성 높게 평가
+        </div>
+        {st.slider("w_sel", min_value=0.0, max_value=5.0, value=model.DEFAULT_W_SEL, step=0.1, key="w_sel")}
+    </div>
+    """, unsafe_allow_html=True)
+
+    # w_unc 카드
+    st.markdown(f"""
+    <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+        padding:0.75rem 1rem;margin-bottom:0.75rem">
+        <div style="font-size:0.8rem;font-weight:700;color:{C_TEXT};margin-bottom:0.2rem">② w_unc — 불확실성 페널티</div>
+        <div style="font-size:0.75rem;color:{C_TEXT_SEC};line-height:1.4;margin-bottom:0.2rem">
+            예측 <strong style="color:{C_ACCENT}">Uncertainty(표준편차)</strong>가 큰 조성을 얼마나 낮게 평가할지
+        </div>
+        <div style="font-size:0.7rem;color:{C_TEXT_SEC};line-height:1.3">
+            <strong style="color:{C_TEXT}">0:</strong> Uncertainty 무시 &nbsp;|&nbsp; 
+            <strong style="color:{C_TEXT}">↑:</strong> 불확실 큰 조성 → 점수 하락 → 추천 배제
+        </div>
+        {st.slider("w_unc", min_value=0.0, max_value=5.0, value=model.DEFAULT_W_UNC, step=0.1, key="w_unc")}
+    </div>
+    """, unsafe_allow_html=True)
+
+    # k_ucb 카드
+    st.markdown(f"""
+    <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+        padding:0.75rem 1rem;margin-bottom:0.75rem">
+        <div style="font-size:0.8rem;font-weight:700;color:{C_TEXT};margin-bottom:0.2rem">③ k — UCB 계수 <span style="font-size:0.7rem;color:{C_TEXT_SEC}">(DFT 후보 추천용)</span></div>
+        <div style="font-size:0.75rem;color:{C_TEXT_SEC};line-height:1.4;margin-bottom:0.2rem">
+            "모델이 잘 모르는 지점"을 <strong style="color:#FF6B6B">얼마나 적극적으로 탐색</strong>할지
+        </div>
+        <div style="font-size:0.7rem;color:{C_TEXT_SEC};line-height:1.3">
+            <strong style="color:{C_TEXT}">0:</strong> Uncertainty 무시 (확실한 조성만) &nbsp;|&nbsp; 
+            <strong style="color:{C_TEXT}">↑:</strong> 불확실 큰 조성도 탐색
+        </div>
+        {st.slider("k_ucb", min_value=0.0, max_value=5.0, value=model.DEFAULT_K_UCB, step=0.1, key="k_ucb")}
+    </div>
+    """, unsafe_allow_html=True)
+
+    # threshold_std 설명 카드
+    st.markdown(f"""
+    <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+        padding:0.75rem 1rem;margin-bottom:0.75rem">
+        <div style="font-size:0.85rem;font-weight:700;color:{C_TEXT};margin-bottom:0.25rem">
+            ④ Uncertainty 임계값 — DFT 후보 추천용
+        </div>
+        <div style="font-size:0.75rem;color:{C_TEXT_SEC};line-height:1.5;margin-bottom:0.5rem">
+            "불확실성이 높다"고 판단할 <strong style="color:{C_ACCENT}">기준선</strong>입니다.
+            이 값보다 std가 큰 조성만 DFT 계산 후보로 추천됩니다.
+            <strong style="color:#FF6B6B">DFT 계산 후보 추천</strong>에서만 사용됩니다.
+        </div>
+        <div style="font-size:0.7rem;color:{C_TEXT_SEC};line-height:1.4;margin-bottom:0.5rem;
+            background:rgba(123,198,160,0.1);border-left:2px solid {C_ACCENT};padding:0.4rem 0.6rem">
+            <strong style="color:{C_TEXT}">역할:</strong><br>
+            std_CO₂ ≥ <strong style="color:{C_ACCENT}">threshold_std</strong> → "불확실성 높음" 판정 → 추천 리스트에 포함<br>
+            std_CO₂ < <strong style="color:{C_ACCENT}">threshold_std</strong> → 제외<br>
+            <span style="font-size:0.7rem;color:{C_TEXT_SEC}">
+            • 값이 작을수록: 더 많은 조성이 "불확실"로 분류 → 더 많은 후보 추천<br>
+            • 값이 클수록: 정말 불확실한 조성만 걸러짐 → 후보 적지만 확실함
+            </span>
+        </div>
+        {st.number_input(
+            "임계값 (eV)",
+            min_value=0.0, max_value=1.0, value=model.UNCERTAINTY_LOW_MAX, step=0.01,
+            key="threshold_std",
+        )}
+    </div>
+    """, unsafe_allow_html=True)
+
+    st.markdown("---")
+
+    # === 데이터 현황 (더 명확한 설명과 함께) ===
+    st.markdown(section_label("데이터 현황"), unsafe_allow_html=True)
+
+    summary = model.get_data_summary(gpr)
+
+    # 3개 메트릭 카드 가로 배치
+    c1, c2, c3 = st.columns(3)
+    with c1:
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+            padding:0.75rem;text-align:center">
+            <div style="font-size:1.8rem;font-weight:800;color:{C_EMERALD};line-height:1">
+                {summary["compositions_count"]}
+            </div>
+            <div style="font-size:0.7rem;color:{C_TEXT_SEC};margin-top:0.25rem">
+                정의된 조성 수<br>
+                <span style="font-size:0.65rem">(O·F·OH 비율 정의된 조성)</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+    with c2:
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+            padding:0.75rem;text-align:center">
+            <div style="font-size:1.8rem;font-weight:800;color:{C_EMERALD};line-height:1">
+                {summary["total_rows"]}
+            </div>
+            <div style="font-size:0.7rem;color:{C_TEXT_SEC};margin-top:0.25rem">
+                총 데이터 행<br>
+                <span style="font-size:0.65rem">(조성 × 기체 조합 수)</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+    with c3:
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+            padding:0.75rem;text-align:center">
+            <div style="font-size:1.8rem;font-weight:800;color:{'#B5F36D' if summary['filled_rows'] > 0 else '#FF6B6B'};line-height:1">
+                {summary["filled_rows"]}
+            </div>
+            <div style="font-size:0.7rem;color:{C_TEXT_SEC};margin-top:0.25rem">
+                수치 입력 행<br>
+                <span style="font-size:0.65rem">(DFT 값 채워진 행)</span>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
+
+    st.markdown(f"""
+    <div style="font-size:0.75rem;color:{C_TEXT_SEC};line-height:1.5;margin-top:0.75rem;
+        background:{C_CARD};border:1px solid {C_BORDER};border-radius:8px;padding:0.6rem 0.8rem">
+        <strong style="color:{C_TEXT}">기체별 학습 데이터:</strong>
+    </div>
+    """, unsafe_allow_html=True)
+
+    for gas in model.VALID_GASES:
+        info = summary["per_gas"][gas]
+        has_model = "✅ 학습됨" if info["model_exists"] else "❌ 모델 없음"
+        color = C_EMERALD if info["model_exists"] else "#FF6B6B"
+        st.markdown(f"""
+        <div style="display:flex;align-items:center;gap:0.5rem;margin-bottom:0.3rem">
+            <span style="font-size:0.8rem;font-weight:600;color:{color}">{gas}</span>
+            <span style="font-size:0.75rem;color:{C_TEXT_SEC}">: {info['count']}개 데이터</span>
+            <span style="margin-left:auto;font-size:0.7rem;font-weight:600;color:{color}">{has_model}</span>
+        </div>
+        """, unsafe_allow_html=True)
+
+    # LOO-CV 섹션 제거 (간결하게 유지)
+
+
+# ============================================================
+# 화면 렌더링 함수
 # ============================================================
 
 def render_home():
-    """개요 화면."""
-    st.title("🌍 CO₂ MXene 탐색기")
+    st.markdown(section_label("개요"), unsafe_allow_html=True)
 
-    st.markdown("""
-    **MXene 표면 조성(O·F·OH)에 따른 CO₂ 포집 흡착 특성을 탐색하는 웹 서비스입니다.**
+    st.markdown(f"""
+    <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:14px;
+        padding:2rem;position:relative;overflow:hidden;margin-bottom:2rem">
+        <div style="position:absolute;top:0;left:0;right:0;height:2px;
+            background:linear-gradient(90deg,transparent,{C_EMERALD},transparent)"></div>
+        <h1 style="font-size:2rem;font-weight:800;letter-spacing:-0.02em;color:{C_TEXT};
+            margin-bottom:0.75rem">🌍 CO₂ MXene 탐색기</h1>
+        <p style="font-size:1rem;line-height:1.7;color:{C_TEXT_SEC};max-width:700px">
+            MXene 표면 조성(O·F·OH)에 따른 CO₂ 포집 흡착 특성을 탐색하는 웹 서비스입니다.<br><br>
+            DFT 계산 결과를 <strong style="color:{C_EMERALD}">Gaussian Process Regression(GPR)</strong>으로 학습하여,
+            아직 계산되지 않은 조성의 흡착에너지를 예측하고 유망 후보를 추천합니다.
+        </p>
+    </div>
+    """, unsafe_allow_html=True)
 
-    DFT 계산 결과를 Gaussian Process Regression(GPR)으로 학습하여,
-    아직 계산되지 않은 조성의 흡착에너지를 예측하고 유망 후보를 추천합니다.
+    st.markdown("### 주요 기능", unsafe_allow_html=True)
 
-    ### 주요 기능
+    features = [
+        ("📊 데이터 관리", "DFT 흡착에너지 데이터 조회 및 편집"),
+        ("🔮 흡착에너지 예측", "특정 조성·기체의 흡착에너지와 Uncertainty 예측"),
+        ("⚖️ 3기체 비교", "한 조성에서 CO₂·H₂O·SO₂ 흡착 특성 비교"),
+        ("⭐ 유망 조성 추천", "CO₂ 흡착 강도 + 경쟁 기체 대비 상대 지표로 유망 조성 추천"),
+        ("🔬 DFT 후보 추천", "예측 Uncertainty가 큰 조성을 탐색 중심으로 추천"),
+        ("📥 다운로드", "분석 결과를 CSV 및 종합 보고서로 다운로드"),
+    ]
 
-    | 기능 | 설명 |
-    |------|------|
-    | 📊 데이터 관리 | DFT 흡착에너지 데이터 조회 및 편집 |
-    | 🔮 흡착에너지 예측 | 특정 조성·기체의 흡착에너지와 Uncertainty 예측 |
-    | ⚖️ 3기체 비교 | 한 조성에서 CO₂·H₂O·SO₂ 흡착 특성 비교 |
-    | ⭐ 유망 조성 추천 | CO₂ 흡착 강도 + 경쟁 기체 대비 상대 지표로 유망 조성 추천 |
-    | 🔬 DFT 후보 추천 | 예측Uncertainty가 큰 조성을 탐색 중심으로 추천 (2가지 방식) |
-    | 📥 다운로드 | 분석 결과를 CSV 및 종합 보고서로 다운로드 |
+    cols = st.columns(3)
+    for i, (title, desc) in enumerate(features):
+        col = cols[i % 3]
+        with col:
+            st.markdown(card(title, f"<p style='font-size:0.85rem;color:{C_TEXT_SEC};line-height:1.5'>{desc}</p>"), unsafe_allow_html=True)
 
-    ### 사용 방법
+    st.markdown("### 사용 방법", unsafe_allow_html=True)
+    st.markdown(f"""
+    <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:12px;
+        padding:1.25rem;font-size:0.95rem;line-height:1.8;color:{C_TEXT_SEC}">
+        1. 좌측 사이드바에서 원하는 기능을 선택하세요.<br>
+        2. 조성을 선택하거나 직접 입력하세요.<br>
+        3. 실행 버튼을 눌러 결과를 확인하세요.<br>
+        4. 결과를 CSV 또는 보고서로 다운로드할 수 있습니다.
+    </div>
+    """, unsafe_allow_html=True)
 
-    1. 좌측 사이드바에서 원하는 기능을 선택하세요.
-    2. 조성을 선택하거나 직접 입력하세요.
-    3. 실행 버튼을 눌러 결과를 확인하세요.
-    4. 결과를 CSV 또는 보고서로 다운로드할 수 있습니다.
-
-    ### 주의 사항
-
-    - 현재 모델은 **7개 대표 조성** 데이터로 학습됩니다 (기체별 7개).
-    - 학습 데이터와 조성 공간이 먼 지점일수록 예측 Uncertainty가 커집니다.
-    - 예측 결과는 **DFT 계산을 대체하지 않으며**, 참고 자료로 활용해야 합니다.
-    - 선택성 관련 지표는 실제 선택도가 아니라 **예측 흡착에너지 차이 기반 상대 지표**입니다.
-    - **C5(O:F=50:50)**는 세 기체 흡착에너지가 모두 양수(절대 흡착 약함)이면서,
-      유일하게 CO₂가 H₂O·SO₂보다 상대적으로 유리한(덜 양수) 학습 데이터입니다.
-    - Leave-One-Out 교차검증 결과, C5 주변에서 예측 오차가 크게 나타날 수 있어
-      F-rich 조성 추천은 특히 참고용입니다.
-    """)
-
-    # 빠른 시작: 데이터가 있으면 샘플 예측 미리보기
-    summary = model.get_data_summary(gpr)
-    if summary["filled_rows"] > 0:
-        st.subheader("📌 빠른 미리보기")
-        st.info("학습 데이터가 있습니다. 아래 기능 중 하나를 선택해 탐색을 시작하세요.")
-        st.markdown("""
-        **시작 추천:**
-        1. [흡착에너지 예측](#predict)에서 C1(O 100%)의 CO₂ 흡착에너지를 확인해보세요.
-        2. [3기체 비교](#compare)에서 C1 조성의 세 기체 흡착을 비교해보세요.
-        3. [유망 조성 추천](#recommend_promise)에서 가중치를 조절하며 탐색해보세요.
-        """)
-    else:
-        st.subheader("📌 시작하기")
-        st.warning("아직 DFT 흡착에너지 데이터가 입력되지 않았습니다.")
-        st.info("왼쪽 **[데이터 관리]** 메뉴에서 데이터를 입력하거나, 템플릿을 확인하세요.")
-        st.markdown("""
-        **데이터 입력 순서:**
-        1. [데이터 관리] 화면에서 adsorption_energy_eV 열에 DFT 계산값을 입력하세요.
-        2. [모델 상태] 화면에서 재학습을 진행하세요.
-        3. 이후 예측·비교·추천 기능을 사용할 수 있습니다.
-        """)
+    st.markdown("### 주의 사항", unsafe_allow_html=True)
+    st.markdown(f"""
+    <div style="background:{C_EMERALD_SOFT};border:1px solid rgba(181,243,109,0.2);
+        border-left:3px solid {C_EMERALD};border-radius:0 8px 8px 0;
+        padding:1rem 1.25rem;font-size:0.9rem;line-height:1.7;color:{C_TEXT_SEC}">
+        • 현재 모델은 <strong style="color:{C_TEXT}">7개 대표 조성</strong> 데이터로 학습됩니다 (기체별 7개).<br>
+        • 학습 데이터와 조성 공간이 먼 지점일수록 예측 Uncertainty가 커집니다.<br>
+        • 예측 결과는 <strong style="color:{C_EMERALD}">DFT 계산을 대체하지 않으며</strong>, 참고 자료로 활용해야 합니다.<br>
+        • <strong style="color:#FF6B6B">C5(O:F=50:50)</strong>는 세 기체 흡착에너지가 모두 양수이며,
+          CO₂가 H₂O·SO₂보다 상대적으로 유리한 유일한 학습 데이터입니다.
+    </div>
+    """, unsafe_allow_html=True)
 
 
 def render_data_management():
-    """데이터 관리 화면: 조성 조회 + 흡착 데이터 조회/편집."""
-    st.title("📊 데이터 관리")
-    st.markdown("DFT 계산에 얻은 흡착에너지 데이터를 조회하고 편집할 수 있습니다.")
+    st.markdown(section_label("데이터 관리"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1.5rem;max-width:700px">
+        DFT 계산으로 얻은 <strong style="color:{C_TEXT}">흡착에너지 데이터</strong>를 조회하고 편집할 수 있습니다.
+    </p>
+    """, unsafe_allow_html=True)
 
-    # 탭: 조성 정의 / 흡착 데이터 / 검증
     tab1, tab2, tab3 = st.tabs(["📋 조성 정의", "📈 흡착에너지 데이터", "✅ 데이터 검증"])
 
-    # ---- 탭 1: 조성 정의 ----
     with tab1:
-        st.subheader("대표 표면 조성 정의 (7종)")
-
+        st.markdown("대표 표면 조성 정의 (7종)", unsafe_allow_html=True)
         comp_df = pd.DataFrame(gpr.compositions)
         st.dataframe(comp_df, use_container_width=True, hide_index=True)
 
-        st.markdown("""
-        **조성 표현:**
-        - O, F, OH의 표면 분율 (합 = 1)
-        - 이 분율들이 GPR 모델의 입력 피처(X)로 사용됩니다.
-        """)
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+            padding:1rem;font-size:0.9rem;color:{C_TEXT_SEC};line-height:1.6;margin-top:1rem">
+            <strong style="color:{C_TEXT}">조성 표현:</strong><br>
+            O, F, OH의 표면 분율 (합 = 1). 이 분율들이 GPR 모델의 입력 피처(X)로 사용됩니다.
+        </div>
+        """, unsafe_allow_html=True)
 
-        # 조성 직접 추가 UI
-        st.subheader("➕ 새로운 조성 추가 (선택)")
+        # === 기존 조성 삭제 ===
+        st.markdown("🗑️ 기존 조성 삭제", unsafe_allow_html=True)
+        del_cid = st.selectbox("삭제할 조성 ID 선택", options=[c["id"] for c in gpr.compositions], key="del_cid")
+        if st.button("🗑️ 조성 삭제", type="primary"):
+            existing_comp = gpr.get_composition_by_id(del_cid)
+            if existing_comp:
+                gpr.compositions = [c for c in gpr.compositions if c["id"] != del_cid]
+                with open(model.COMPOSITIONS_FILE, "w", encoding="utf-8") as f:
+                    json.dump({"compositions": gpr.compositions}, f, indent=2, ensure_ascii=False)
+                st.success(f"조성 '{del_cid}' 삭제 완료!")
+                st.rerun()
+            else:
+                st.error(f"조성을 찾을 수 없습니다: {del_cid}")
+
+        st.markdown("---", unsafe_allow_html=True)
+
+        # === 새 조성 추가 (숫자 직접 입력) ===
+        st.markdown("➕ 새로운 조성 추가", unsafe_allow_html=True)
         with st.expander("새 조성 정의하기"):
+            st.markdown(f"""
+            <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:8px;
+                padding:0.75rem 1rem;margin-bottom:0.75rem;font-size:0.8rem;color:{C_TEXT_SEC};line-height:1.5">
+                조성 분율의 합은 <strong style="color:{C_EMERALD}">1</strong>이 되어야 합니다.
+                아래 입력칸에 값을 넣으면 실시간 합이 표시됩니다.
+            </div>
+            """, unsafe_allow_html=True)
+
             new_id = st.text_input("조성 ID (예: C8)", value="C8")
-            new_name = st.text_input("조성 이름 (예: O:F:OH=2:1:1)", value="")
-            col_o, col_f, col_oh = st.columns(3)
+            new_name = st.text_input("조성 이름 (선택 가능)", value="")
+
+            col_o, col_f, col_oh, col_sum = st.columns([1, 1, 1, 0.5])
             with col_o:
                 new_o = st.number_input("O 분율", min_value=0.0, max_value=1.0, value=0.0, step=0.01)
             with col_f:
                 new_f = st.number_input("F 분율", min_value=0.0, max_value=1.0, value=0.0, step=0.01)
             with col_oh:
                 new_oh = st.number_input("OH 분율", min_value=0.0, max_value=1.0, value=0.0, step=0.01)
+            total_frac = new_o + new_f + new_oh
+            with col_sum:
+                st.markdown(f"""
+                <div style="text-align:center;padding:0.5rem;
+                    background:{C_EMERALD_SOFT if abs(total_frac-1.0)<0.01 else 'rgba(255,100,100,0.1)'};
+                    border-radius:6px;margin:0 auto">
+                    <div style="font-size:0.65rem;color:{C_TEXT_SEC}">분율 합</div>
+                    <div style="font-size:1.1rem;font-weight:700;
+                        color:{'#B5F36D' if abs(total_frac-1.0)<0.01 else '#FF6B6B'}">
+                        {total_frac:.2f}
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+
+            # 조성 시각화 (수평 막대)
+            if total_frac > 0:
+                st.markdown(f"""
+                <div style="margin-top:0.5rem">
+                    <div style="display:flex;height:10px;border-radius:5px;overflow:hidden;
+                        background:{C_PRIMARY};margin-bottom:0.25rem">
+                        <div style="width:{new_o*100/total_frac if total_frac>0 else 0}%;background:#B5F36D"></div>
+                        <div style="width:{new_f*100/total_frac if total_frac>0 else 0}%;background:#7BC6A0"></div>
+                        <div style="width:{new_oh*100/total_frac if total_frac>0 else 0}%;background:#FFA500"></div>
+                    </div>
+                    <div style="display:flex;font-size:0.7rem;color:{C_TEXT_SEC};justify-content:space-between">
+                        <span>O: {new_o:.2f}</span>
+                        <span>F: {new_f:.2f}</span>
+                        <span>OH: {new_oh:.2f}</span>
+                    </div>
+                </div>
+                """, unsafe_allow_html=True)
+            else:
+                st.markdown(f"""
+                <div style="font-size:0.75rem;color:{C_TEXT_SEC};margin-top:0.25rem;
+                    font-style:italic">분율을 입력하면 조성 비율이 표시됩니다.</div>
+                """, unsafe_allow_html=True)
+
             new_desc = st.text_input("설명 (선택)", value="")
 
-            if st.button("조성 추가"):
+            if st.button("조성 추가", type="primary"):
                 new_comp = {
                     "id": new_id.strip(),
                     "name": new_name.strip() if new_name.strip() else f"{new_id} 조성",
@@ -321,144 +818,123 @@ def render_data_management():
                 if not ok:
                     st.error(f"조성 검증 실패: {msg}")
                 else:
-                    # ID 중복 확인
                     existing_ids = [c["id"] for c in gpr.compositions]
                     if new_comp["id"] in existing_ids:
                         st.error(f"이미 존재하는 조성 ID입니다: {new_comp['id']}")
                     else:
                         gpr.compositions.append(new_comp)
-                        # compositions.json에도 저장 (세션 지속성 보조)
                         with open(model.COMPOSITIONS_FILE, "w", encoding="utf-8") as f:
                             json.dump({"compositions": gpr.compositions}, f, indent=2, ensure_ascii=False)
                         st.success(f"조성 '{new_comp['id']}' ({new_comp['name']}) 추가 완료!")
                         st.rerun()
 
-    # ---- 탭 2: 흡착 데이터 ----
     with tab2:
-        st.subheader("흡착에너지 데이터 (DFT 계산값)")
+        st.markdown("흡착에너지 데이터 (DFT 계산값)", unsafe_allow_html=True)
 
         if len(gpr.df) == 0:
             st.warning("아직 데이터가 없습니다. 템플릿을 확인하거나 데이터를 입력해주세요.")
         else:
-            # 데이터 표시 (편집 가능하게)
             df_display = gpr.df.copy()
-            # 빈 값을 띄어쓰기 없이 표시
             df_display["adsorption_energy_eV"] = df_display["adsorption_energy_eV"].fillna("")
 
             st.dataframe(df_display, use_container_width=True, hide_index=True)
 
-            st.markdown("""
-            **데이터 형식:**
-            - `composition_id`: 조성 ID (C1~C7 등)
-            - `gas`: 기체 종류 (CO2, H2O, SO2)
-            - `adsorption_energy_eV`: 흡착에너지 (eV 단위, 음수 = 강한 흡착)
-            - `notes`: 메모/출처 (선택)
-            """)
+            st.markdown(f"""
+            <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+                padding:1rem;font-size:0.9rem;color:{C_TEXT_SEC};line-height:1.6;margin-top:1rem">
+                <strong style="color:{C_TEXT}">데이터 형식:</strong><br>
+                • <code>composition_id</code>: 조성 ID (C1~C7 등)<br>
+                • <code>gas</code>: 기체 종류 (CO2, H2O, SO2)<br>
+                • <code>adsorption_energy_eV</code>: 흡착에너지 (eV, 음수 = 강한 흡착)<br>
+                • <code>notes</code>: 메모/출처 (선택)
+            </div>
+            """, unsafe_allow_html=True)
 
-            # 데이터 편집: 행 추가
-            st.subheader("➕ 데이터 행 추가")
-            with st.expander("새 데이터 행 추가하기"):
-                add_col1, add_col2, add_col3, add_col4 = st.columns(4)
-                with add_col1:
-                    add_cid = st.selectbox(
-                        "조성 ID", options=[c["id"] for c in gpr.compositions],
-                        key="add_cid"
-                    )
-                with add_col2:
-                    add_gas = st.selectbox(
-                        "기체", options=model.VALID_GASES,
-                        key="add_gas"
-                    )
-                with add_col3:
-                    add_energy = st.text_input(
-                        "흡착에너지 (eV)", value="", key="add_energy",
-                        help="숫자로 입력. 예: -0.85"
-                    )
-                with add_col4:
-                    add_notes = st.text_input("notes (선택)", value="", key="add_notes")
+        st.markdown("➕ 데이터 행 추가", unsafe_allow_html=True)
+        with st.expander("새 데이터 행 추가하기"):
+            add_col1, add_col2, add_col3, add_col4 = st.columns(4)
+            with add_col1:
+                add_cid = st.selectbox("조성 ID", options=[c["id"] for c in gpr.compositions], key="add_cid")
+            with add_col2:
+                add_gas = st.selectbox("기체", options=model.VALID_GASES, key="add_gas")
+            with add_col3:
+                add_energy = st.text_input("흡착에너지 (eV)", value="", key="add_energy", help="숫자로 입력. 예: -0.85")
+            with add_col4:
+                add_notes = st.text_input("notes (선택)", value="", key="add_notes")
 
-                if st.button("데이터 행 추가"):
-                    # 조성 존재 확인
-                    comp = gpr.get_composition_by_id(add_cid)
-                    if comp is None:
-                        st.error(f"존재하지 않는 조성 ID: {add_cid}")
+            if st.button("데이터 행 추가", type="primary"):
+                comp = gpr.get_composition_by_id(add_cid)
+                if comp is None:
+                    st.error(f"존재하지 않는 조성 ID: {add_cid}")
+                else:
+                    try:
+                        energy_val = float(add_energy) if add_energy.strip() else ""
+                    except ValueError:
+                        st.error("흡착에너지가 올바른 숫자가 아닙니다.")
+                        st.stop()
+
+                    new_row = {
+                        "composition_id": add_cid,
+                        "gas": add_gas,
+                        "adsorption_energy_eV": energy_val,
+                        "notes": add_notes.strip(),
+                    }
+
+                    ok, msg = model.add_data_and_retrain(gpr, new_row)
+                    if ok:
+                        st.success(msg)
+                        st.rerun()
                     else:
-                        # 숫자 변환 시도
-                        try:
-                            energy_val = float(add_energy) if add_energy.strip() else ""
-                        except ValueError:
-                            st.error("흡착에너지가 올바른 숫자가 아닙니다.")
-                            st.stop()
+                        st.error(f"추가 실패: {msg}")
 
-                        new_row = {
-                            "composition_id": add_cid,
-                            "gas": add_gas,
-                            "adsorption_energy_eV": energy_val,
-                            "notes": add_notes.strip(),
-                        }
+        st.markdown("✏️ 데이터 값 수정", unsafe_allow_html=True)
+        with st.expander("특정 행의 흡착에너지 수정"):
+            edit_cid = st.selectbox("조성 ID", options=[c["id"] for c in gpr.compositions], key="edit_cid")
+            edit_gas = st.selectbox("기체", options=model.VALID_GASES, key="edit_gas")
 
-                        ok, msg = model.add_data_and_retrain(gpr, new_row)
-                        if ok:
-                            st.success(msg)
-                            st.rerun()
-                        else:
-                            st.error(f"추가 실패: {msg}")
-
-            # 데이터 편집: 값 수정 (간단히 특정 셀 수정)
-            st.subheader("✏️ 데이터 값 수정")
-            with st.expander("특정 행의 흡착에너지 수정"):
-                edit_cid = st.selectbox("조성 ID", options=[c["id"] for c in gpr.compositions], key="edit_cid")
-                edit_gas = st.selectbox("기체", options=model.VALID_GASES, key="edit_gas")
-
-                # 해당 행 찾기
-                mask = (gpr.df["composition_id"] == edit_cid) & (gpr.df["gas"] == edit_gas)
-                existing_row = gpr.df[mask]
-                if len(existing_row) == 0:
-                    st.warning("해당 조합의 데이터가 없습니다. 먼저 추가하세요.")
+            mask = (gpr.df["composition_id"] == edit_cid) & (gpr.df["gas"] == edit_gas)
+            existing_row = gpr.df[mask]
+            if len(existing_row) == 0:
+                st.warning("해당 조합의 데이터가 없습니다. 먼저 추가하세요.")
+                current_energy = ""
+            else:
+                current_energy = existing_row.iloc[0]["adsorption_energy_eV"]
+                if current_energy == "" or (isinstance(current_energy, float) and np.isnan(current_energy)):
                     current_energy = ""
                 else:
-                    current_energy = existing_row.iloc[0]["adsorption_energy_eV"]
-                    if current_energy == "" or (isinstance(current_energy, float) and np.isnan(current_energy)):
-                        current_energy = ""
-                    else:
-                        current_energy = str(current_energy)
+                    current_energy = str(current_energy)
 
-                edit_energy = st.text_input("새로운 흡착에너지 (eV)", value=current_energy, key="edit_energy")
-                if st.button("수정"):
-                    if edit_energy.strip() == "":
-                        new_val = ""
-                    else:
-                        try:
-                            new_val = float(edit_energy)
-                        except ValueError:
-                            st.error("올바른 숫자를 입력해주세요.")
-                            st.stop()
+            edit_energy = st.text_input("새로운 흡착에너지 (eV)", value=current_energy, key="edit_energy")
+            if st.button("수정", type="primary"):
+                if edit_energy.strip() == "":
+                    new_val = ""
+                else:
+                    try:
+                        new_val = float(edit_energy)
+                    except ValueError:
+                        st.error("올바른 숫자를 입력해주세요.")
+                        st.stop()
 
-                    # df 업데이트
-                    idx = gpr.df.index[mask]
-                    if len(idx) > 0:
-                        gpr.df.loc[idx[0], "adsorption_energy_eV"] = new_val
-                        st.success(f"{edit_cid} + {edit_gas} 데이터 수정 완료.")
-                        st.rerun()
+                idx = gpr.df.index[mask]
+                if len(idx) > 0:
+                    gpr.df.loc[idx[0], "adsorption_energy_eV"] = new_val
+                    st.success(f"{edit_cid} + {edit_gas} 데이터 수정 완료.")
+                    st.rerun()
 
-            # 데이터 초기화 버튼 (주의)
-            st.subheader("⚠️ 데이터 초기화")
-            st.warning("이 버튼을 누르면 adsorption.csv가 템플릿(빈 흡착에너지)으로 초기화됩니다.")
-            if st.button("데이터 초기화 (주의!)", type="destructive"):
-                model.initialize_data_files()
-                # GPRManager의 df도 다시 로드
-                gpr.df = model.load_adsorption_data()
-                st.success("데이터가 템플릿으로 초기화되었습니다.")
-                st.rerun()
+        st.markdown("⚠️ 데이터 초기화", unsafe_allow_html=True)
+        st.warning("이 버튼을 누르면 adsorption.csv가 템플릿(빈 흡착에너지)으로 초기화됩니다.")
+        if st.button("데이터 초기화 (주의!)", type="primary"):
+            model.initialize_data_files()
+            gpr.df = model.load_adsorption_data()
+            st.success("데이터가 템플릿으로 초기화되었습니다.")
+            st.rerun()
 
-    # ---- 탭 3: 데이터 검증 ----
     with tab3:
-        st.subheader("데이터 검증 결과")
+        st.markdown("데이터 검증 결과", unsafe_allow_html=True)
 
         issues = []
 
-        # 1. 조성 검증
-        st.markdown("**조성 검증**")
+        st.markdown("**조성 검증**", unsafe_allow_html=True)
         comp_issues = []
         for c in gpr.compositions:
             ok, msg = model.validate_composition(c)
@@ -471,8 +947,7 @@ def render_data_management():
         else:
             st.success(f"✅ 모든 조성({len(gpr.compositions)}개)의 분율 합이 1이고, 각 분율이 0~1 범위입니다.")
 
-        # 2. 흡착 데이터 검증
-        st.markdown("**흡착 데이터 검증**")
+        st.markdown("**흡착 데이터 검증**", unsafe_allow_html=True)
         if len(gpr.df) > 0:
             for idx, row in gpr.df.iterrows():
                 ok, msg = model.validate_adsorption_row(row, gpr.compositions)
@@ -483,8 +958,7 @@ def render_data_management():
         else:
             st.info("검증할 데이터가 없습니다.")
 
-        # 3. 중복 확인
-        st.markdown("**중복 확인**")
+        st.markdown("**중복 확인**", unsafe_allow_html=True)
         dup_count = 0
         for gas in model.VALID_GASES:
             gas_df = gpr.df[gpr.df["gas"] == gas]
@@ -501,19 +975,17 @@ def render_data_management():
 
 
 def render_model_status():
-    """모델 상태 화면: 학습 현황, 재학습."""
-    st.title("🧠 모델 상태")
-
-    st.markdown("""
-    **Gaussian Process Regression(GPR) 모델 현황입니다.**
-
-    기체별로 흡착에너지 데이터를 학습하여, 새로운 조성의 흡착에너지를 예측할 수 있게 합니다.
-    """)
+    st.markdown(section_label("모델 상태"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1.5rem;max-width:700px">
+        <strong style="color:{C_TEXT}">Gaussian Process Regression(GPR)</strong> 모델 현황입니다.<br>
+        기체별로 흡착에너지 데이터를 학습하여, 새로운 조성의 흡착에너지를 예측할 수 있게 합니다.
+    </p>
+    """, unsafe_allow_html=True)
 
     summary = model.get_data_summary(gpr)
 
-    # 기체별 학습 상태
-    st.subheader("기체별 학습 상태")
+    st.markdown("기체별 학습 상태", unsafe_allow_html=True)
 
     for gas in model.VALID_GASES:
         info = summary["per_gas"][gas]
@@ -530,27 +1002,77 @@ def render_model_status():
             else:
                 st.warning("데이터 부족 (최소 2개 필요)")
 
-        # 학습 데이터 목록
         if info["count"] > 0:
-            st.markdown("**학습에 사용된 조성:**")
+            st.markdown("**학습에 사용된 조성:**", unsafe_allow_html=True)
+
             X, y = gpr.get_Xy_for_gas(gas)
             comp_map = {c["id"]: c for c in gpr.compositions}
+
+            # 데이터 테이블로 표시 (밝은 텍스트)
+            data_rows = []
             for i in range(len(X)):
-                # 해당 조성이 무엇인지 찾기 (거꾸로 매핑)
                 found_id = None
                 for cid, c in comp_map.items():
                     if abs(c["O"] - X[i][0]) < 0.001 and abs(c["F"] - X[i][1]) < 0.001 and abs(c["OH"] - X[i][2]) < 0.001:
                         found_id = cid
                         break
                 if found_id:
-                    st.text(f"  {found_id} ({comp_map[cid]['name']}): {y[i]:.4f} eV")
+                    data_rows.append({
+                        "조성 ID": found_id,
+                        "조성명": comp_map[cid]["name"],
+                        "O": f"{X[i][0]:.3f}",
+                        "F": f"{X[i][1]:.3f}",
+                        "OH": f"{X[i][2]:.3f}",
+                        "흡착에너지 (eV)": f"{y[i]:.4f}",
+                    })
                 else:
-                    st.text(f"  O={X[i][0]:.3f}, F={X[i][1]:.3f}, OH={X[i][2]:.3f}: {y[i]:.4f} eV")
+                    data_rows.append({
+                        "조성 ID": "-",
+                        "조성명": f"O={X[i][0]:.3f},F={X[i][1]:.3f},OH={X[i][2]:.3f}",
+                        "O": f"{X[i][0]:.3f}",
+                        "F": f"{X[i][1]:.3f}",
+                        "OH": f"{X[i][2]:.3f}",
+                        "흡착에너지 (eV)": f"{y[i]:.4f}",
+                    })
 
-        st.markdown("---")
+            if data_rows:
+                df_data = pd.DataFrame(data_rows)
+                st.dataframe(df_data, use_container_width=True, hide_index=True)
+
+            # 막대 그래프: 조성별 흡착에너지
+            fig = go.Figure()
+            labels = [f"#{i+1}" for i in range(len(y))]
+            colors = [C_EMERALD if val < 0 else "#FF6B6B" for val in y]
+            fig.add_trace(go.Bar(
+                x=labels,
+                y=y,
+                marker_color=colors,
+                error_y=dict(type="data", array=[0.05]*len(y), visible=False),
+            ))
+            fig.update_layout(
+                title=f"{gas} 학습 데이터 — 흡착에너지",
+                xaxis_title="학습 포인트",
+                yaxis_title="흡착에너지 (eV)",
+                height=250,
+                showlegend=False,
+                plot_bgcolor=C_CARD,
+                paper_bgcolor=C_CARD,
+                font=dict(color=C_TEXT, size=11),
+                yaxis=dict(gridcolor=C_BORDER, zeroline=True, zerolinecolor=C_BORDER),
+                xaxis=dict(gridcolor=C_BORDER),
+            )
+            # 0선 강조
+            fig.add_shape(
+                type="line",
+                x0=-0.5, y0=0, x1=len(y)-0.5, y1=0,
+                line=dict(color=C_TEXT_SEC, width=1, dash="dash"),
+            )
+            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
+
+        st.markdown("---", unsafe_allow_html=True)
 
     # C5 특별 주의사항
-    st.subheader("⚠️ C5(O:F=50:50) 특별 주의사항")
+    st.markdown(section_label("C5 특별 주의사항"), unsafe_allow_html=True)
     st.info(
         "C5(O:F=50:50)는 학습 데이터 중 **유일하게 세 기체 흡착에너지가 모두 양수**인 조성입니다.\n\n"
         "  - CO₂: +0.2328 eV (다른 6개 조성: 모두 음수)\n"
@@ -565,13 +1087,15 @@ def render_model_status():
         "C5 인근 조성(O:F 비율이 높은 영역)의 예측은 특히 주의가 필요합니다."
     )
 
-    # 재학습 버튼
-    st.subheader("🔄 재학습")
-    st.markdown("""
-    데이터를 추가/수정한 후 모델 예측을 갱신하려면 재학습을 실행하세요.
+    st.markdown("---", unsafe_allow_html=True)
 
-    **재학습은 현재 메모리에 로드된 데이터로 수행됩니다.**
-    """)
+    # 재학습
+    st.markdown(section_label("재학습"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:0.95rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1rem">
+        데이터를 추가/수정한 후 모델 예측을 갱신하려면 재학습을 실행하세요.
+    </p>
+    """, unsafe_allow_html=True)
 
     col_btn, col_info = st.columns([1, 3])
     with col_btn:
@@ -584,15 +1108,20 @@ def render_model_status():
                     st.warning(f"{gas}: {msg}")
             st.rerun()
     with col_info:
-        st.markdown("""
-        **재학습 후:**
-        - 변경된 데이터로 GPR 모델이 다시 학습됩니다.
-        - 이후 예측·추천 결과가 새 모델 기준으로 갱신됩니다.
-        - 앱 재시작 시 files에서 다시 로드되므로, 데이터 수정이 files에도 반영되었는지 확인하세요.
-        """)
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+            padding:1rem;font-size:0.9rem;color:{C_TEXT_SEC};line-height:1.6">
+            <strong style="color:{C_TEXT}">재학습 후:</strong><br>
+            • 변경된 데이터로 GPR 모델이 다시 학습됩니다.<br>
+            • 이후 예측·추천 결과가 새 모델 기준으로 갱신됩니다.<br>
+            • 앱 재시작 시 files에서 다시 로드되므로, 데이터 수정이 files에도 반영되었는지 확인하세요.
+        </div>
+        """, unsafe_allow_html=True)
 
-    # 전체 데이터 요약
-    st.subheader("📊 데이터 요약")
+    st.markdown("---", unsafe_allow_html=True)
+
+    # 데이터 요약
+    st.markdown(section_label("데이터 요약"), unsafe_allow_html=True)
     summary = model.get_data_summary(gpr)
     st.write(f"- **총 데이터 행:** {summary['total_rows']}")
     st.write(f"- **수치 입력 행:** {summary['filled_rows']}")
@@ -601,24 +1130,26 @@ def render_model_status():
 
 
 def render_prediction():
-    """흡착에너지 예측 화면."""
-    st.title("🔮 흡착에너지 예측")
-    st.markdown("""
-    특정 표면 조성에서 특정 기체의 흡착에너지와 예측 Uncertainty를 확인합니다.
-    """)
+    st.markdown(section_label("흡착에너지 예측"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1.5rem;max-width:700px">
+        특정 표면 조성에서 특정 기체의 <strong style="color:{C_EMERALD}">흡착에너지</strong>와
+        예측 <strong style="color:{C_ACCENT}">Uncertainty</strong>를 확인합니다.
+    </p>
+    """, unsafe_allow_html=True)
 
-    # ---- 입력: 조성 ----
-    st.subheader("1. 표면 조성 선택")
+    st.markdown("1. 표면 조성 선택", unsafe_allow_html=True)
 
     col_sel, col_direct = st.columns([1, 1])
 
     with col_sel:
-        st.markdown("**기존 조성 선택**")
+        st.markdown("**기존 조성 선택**", unsafe_allow_html=True)
         comp_options = get_composition_options()
         selected_comp_id = st.selectbox(
-            "조성 선택", options=[c[0] for c in comp_options],
+            "조성 선택",
+            options=[c[0] for c in comp_options],
             format_func=lambda x: f"{x} — {dict(comp_options)[x]}",
-            key="pred_comp_sel"
+            key="pred_comp_sel",
         )
         selected_comp = gpr.get_composition_by_id(selected_comp_id)
         if selected_comp:
@@ -626,7 +1157,7 @@ def render_prediction():
             st.text(f"O={selected_comp['O']:.3f}, F={selected_comp['F']:.3f}, OH={selected_comp['OH']:.3f}")
 
     with col_direct:
-        st.markdown("**직접 입력**")
+        st.markdown("**직접 입력**", unsafe_allow_html=True)
         d_o = st.number_input("O 분율", min_value=0.0, max_value=1.0, value=0.5, step=0.01, key="pred_do")
         d_f = st.number_input("F 분율", min_value=0.0, max_value=1.0, value=0.5, step=0.01, key="pred_df")
         d_oh = st.number_input("OH 분율", min_value=0.0, max_value=1.0, value=0.0, step=0.01, key="pred_doh")
@@ -638,7 +1169,6 @@ def render_prediction():
         else:
             st.success("✅ 조성 분율 합 = 1 (검증 통과)")
 
-    # 사용할 조성 결정
     use_direct = st.toggle("직접 입력 값 사용", value=False, key="pred_use_direct")
     if use_direct:
         if not ok:
@@ -653,27 +1183,22 @@ def render_prediction():
         comp_for_pred = {"O": selected_comp["O"], "F": selected_comp["F"], "OH": selected_comp["OH"]}
         comp_label = f"{selected_comp['name']} ({selected_comp['id']})"
 
-    # ---- 입력: 기체 ----
-    st.subheader("2. 기체 선택")
+    st.markdown("2. 기체 선택", unsafe_allow_html=True)
     gas = st.selectbox("예측할 기체", options=model.VALID_GASES, key="pred_gas")
 
-    # ---- 실행 ----
-    st.subheader("3. 예측 실행")
+    st.markdown("3. 예측 실행", unsafe_allow_html=True)
     if st.button("🔮 흡착에너지 예측", type="primary", key="pred_run"):
-        # 학습 데이터 확인
         per_gas = model.get_data_summary(gpr)["per_gas"]
         if not per_gas[gas]["model_exists"]:
             st.error(f"{gas} 모델이 없습니다. 흡착 데이터를 입력하고 재학습해주세요. (현재 {per_gas[gas]['count']}개)")
             st.stop()
 
-        # 예측
         result = gpr.predict(gas, comp_for_pred)
 
         if not result["model_exists"]:
             st.error(result["message"])
             st.stop()
 
-        # 결과 저장
         result_record = {
             "composition": comp_for_pred,
             "composition_label": comp_label,
@@ -685,26 +1210,38 @@ def render_prediction():
         }
         add_to_session_history(f"{comp_label} — {gas} 흡착에너지 예측", "prediction", result_record)
 
-        # --- 결과 표시 ---
-        st.markdown("---")
-        st.subheader("📊 예측 결과")
+        # 결과
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📊 예측 결과", unsafe_allow_html=True)
 
-        # 수치 카드
-        m_col, s_col, u_col = st.columns(3)
-        with m_col:
-            st.metric("예측 흡착에너지", fmt_energy(result["mean"]))
-        with s_col:
-            st.metric("예측 표준편차 (Uncertainty)", fmt_std(result["std"]))
-        with u_col:
-            st.metric("Uncertainty 수준", result["uncertainty_level"])
+        uncertainty_level = model.classify_uncertainty_level(result["std"])
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:12px;
+            padding:1.25rem;margin-bottom:1rem">
+            <div style="font-size:1rem;font-weight:700;color:{C_TEXT};margin-bottom:0.75rem">📊 예측 결과</div>
+            <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:1rem">
+                <div>
+                    <div style="font-size:0.8rem;color:{C_TEXT_SEC};margin-bottom:0.2rem">예측 흡착에너지</div>
+                    <div style="font-size:1.5rem;font-weight:800;color:{C_EMERALD}">{fmt_energy(result["mean"])}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.8rem;color:{C_TEXT_SEC};margin-bottom:0.2rem">예측 표준편차 (Uncertainty)</div>
+                    <div style="font-size:1.5rem;font-weight:800;color:{C_ACCENT}">{fmt_std(result["std"])}</div>
+                </div>
+                <div>
+                    <div style="font-size:0.8rem;color:{C_TEXT_SEC};margin-bottom:0.2rem">Uncertainty 수준</div>
+                    <div style="font-size:1.5rem;font-weight:800;color:{'#FF6B6B' if uncertainty_level == '높음' else C_EMERALD}">{uncertainty_level}</div>
+                </div>
+            </div>
+        </div>
+        """, unsafe_allow_html=True)
 
-        # 그래프 (Plotly: 오차막대)
         fig = go.Figure()
         fig.add_trace(go.Bar(
             x=[gas],
             y=[result["mean"]],
             error_y=dict(type="data", array=[result["std"]], visible=True),
-            marker_color="royalblue",
+            marker_color=C_EMERALD,
             name="예측값",
         ))
         fig.update_layout(
@@ -712,19 +1249,23 @@ def render_prediction():
             yaxis_title="흡착에너지 (eV)",
             height=400,
             showlegend=False,
+            plot_bgcolor=C_CARD,
+            paper_bgcolor=C_CARD,
+            font=dict(color=C_TEXT),
+            yaxis=dict(gridcolor=C_BORDER),
+            xaxis=dict(gridcolor=C_BORDER),
         )
-        fig.update_yaxes(title_text="흡착에너지 (eV)")
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
-        # 주의사항
-        st.markdown("---")
-        st.subheader("⚠️ 예측 참고사항")
-        st.info(result["caveat"])
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("⚠️ 예측 참고사항", unsafe_allow_html=True)
+        caveat = model.make_prediction_caveat(result["std"], composition_id=None)
+        st.info(caveat)
 
-        # C5 또는 F-rich 조성에 대한 특별 경고
         comp_o = comp_for_pred["O"]
         comp_f = comp_for_pred["F"]
-        is_f_rich_like_c5 = comp_f >= 0.4 and comp_o <= 0.6 and comp_oh <= 0.2 if (comp_oh := comp_for_pred["OH"]) else False
+        comp_oh = comp_for_pred["OH"]
+        is_f_rich_like_c5 = comp_f >= 0.4 and comp_o <= 0.6 and comp_oh <= 0.2
         if is_f_rich_like_c5:
             st.warning(
                 "⚠️ F-rich 조성(O:F 비율이 높은 영역)에 대한 예측입니다.\n"
@@ -733,38 +1274,39 @@ def render_prediction():
                 "이 예측은 특히 참고용이며, 실제 DFT 계산으로 확인이 필요합니다."
             )
 
-        # 다운로드
-        st.subheader("📥 결과 다운로드")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📥 결과 다운로드", unsafe_allow_html=True)
         download_prediction_csv(result_record)
-
-        # 세션 기록 반영 안내
         st.success("분석 결과가 세션 기록에 저장되었습니다. [다운로드] 메뉴에서 종합 보고서를 받을 수 있습니다.")
 
 
 def render_comparison():
-    """3기체 비교 화면."""
-    st.title("⚖️ 3기체 비교 (CO₂ · H₂O · SO₂)")
-    st.markdown("""
-    특정 표면 조성에서 세 기체(CO₂, H₂O, SO₂)의 흡착에너지 예측값을 비교합니다.
-    """)
+    st.markdown(section_label("3기체 비교"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1.5rem;max-width:700px">
+        특정 표면 조성에서 세 기체(<strong style="color:#FF6B6B">CO₂</strong>,
+        <strong style="color:#7BC6A0">H₂O</strong>, <strong style="color:#FFA500">SO₂</strong>)의
+        흡착에너지 예측값을 비교합니다.
+    </p>
+    """, unsafe_allow_html=True)
 
-    # ---- 입력: 조성 ----
-    st.subheader("1. 표면 조성 선택")
+    st.markdown("1. 표면 조성 선택", unsafe_allow_html=True)
 
     col_sel, col_direct = st.columns([1, 1])
 
     with col_sel:
-        st.markdown("**기존 조성 선택**")
+        st.markdown("**기존 조성 선택**", unsafe_allow_html=True)
         comp_options = get_composition_options()
         selected_comp_id = st.selectbox(
-            "조성 선택", options=[c[0] for c in comp_options],
+            "조성 선택",
+            options=[c[0] for c in comp_options],
             format_func=lambda x: f"{x} — {dict(comp_options)[x]}",
-            key="cmp_comp_sel"
+            key="cmp_comp_sel",
         )
         selected_comp = gpr.get_composition_by_id(selected_comp_id)
 
     with col_direct:
-        st.markdown("**직접 입력**")
+        st.markdown("**직접 입력**", unsafe_allow_html=True)
         d_o = st.number_input("O 분율", min_value=0.0, max_value=1.0, value=0.5, step=0.01, key="cmp_do")
         d_f = st.number_input("F 분율", min_value=0.0, max_value=1.0, value=0.5, step=0.01, key="cmp_df")
         d_oh = st.number_input("OH 분율", min_value=0.0, max_value=1.0, value=0.0, step=0.01, key="cmp_doh")
@@ -789,20 +1331,16 @@ def render_comparison():
         comp_for_pred = {"O": selected_comp["O"], "F": selected_comp["F"], "OH": selected_comp["OH"]}
         comp_label = f"{selected_comp['name']} ({selected_comp['id']})"
 
-    # ---- 실행 ----
-    st.subheader("2. 비교 실행")
+    st.markdown("2. 비교 실행", unsafe_allow_html=True)
     if st.button("⚖️ 3기체 비교 실행", type="primary", key="cmp_run"):
-        # 모델 확인
         summary = model.get_data_summary(gpr)
         missing = [g for g in model.VALID_GASES if not summary["per_gas"][g]["model_exists"]]
         if missing:
             st.error(f"다음 기체 모델이 없습니다: {', '.join(missing)}. 데이터를 입력하고 재학습해주세요.")
             st.stop()
 
-        # 비교 결과
         result = model.compare_gases(gpr, comp_for_pred)
 
-        # 결과 저장
         result_record = {
             "composition": comp_for_pred,
             "composition_label": comp_label,
@@ -812,11 +1350,9 @@ def render_comparison():
         }
         add_to_session_history(f"{comp_label} — 3기체 비교", "comparison", result_record)
 
-        # --- 결과 표시 ---
-        st.markdown("---")
-        st.subheader("📊 3기체 예측 비교")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📊 3기체 예측 비교", unsafe_allow_html=True)
 
-        # 표로 표시
         pred_data = []
         for gas in model.VALID_GASES:
             p = result["predictions"][gas]
@@ -829,7 +1365,7 @@ def render_comparison():
         pred_df = pd.DataFrame(pred_data)
         st.dataframe(pred_df, use_container_width=True, hide_index=True)
 
-        # 그래프: 막대 + 오차막대
+        gas_colors = {"CO2": C_EMERALD, "H2O": C_ACCENT, "SO2": "#FFA500"}
         fig = go.Figure()
         gases = []
         means = []
@@ -841,7 +1377,7 @@ def render_comparison():
                 gases.append(gas)
                 means.append(p["mean"])
                 stds.append(p["std"])
-                colors.append("royalblue")
+                colors.append(gas_colors.get(gas, C_TEXT_SEC))
             else:
                 gases.append(gas)
                 means.append(0)
@@ -860,71 +1396,85 @@ def render_comparison():
             yaxis_title="흡착에너지 (eV)",
             height=450,
             showlegend=False,
+            plot_bgcolor=C_CARD,
+            paper_bgcolor=C_CARD,
+            font=dict(color=C_TEXT),
+            yaxis=dict(gridcolor=C_BORDER),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
-        # 상대 지표 설명
-        st.markdown("---")
-        st.subheader("📐 상대 지표 (실제 선택도 아님)")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📐 상대 지표 (실제 선택도 아님)", unsafe_allow_html=True)
         if result["co2_vs_h2o"] is not None:
             co2h2o = result["co2_vs_h2o"]
             st.markdown(f"""
-            **CO₂ vs H₂O:** {co2h2o:.4f} eV  
-            (음수 = CO₂ 예측 흡착이 H₂O보다 강함, 양수 = H₂O가 더 강함)  
-            ⚠️ 이는 **실제 선택도가 아니라** 두 기체의 예측 흡착에너지 차이 기반 상대 지표입니다.
-            """)
+            <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+                padding:1rem;margin-bottom:0.75rem">
+                <strong style="color:{C_TEXT}">CO₂ vs H₂O:</strong> {co2h2o:.4f} eV<br>
+                <span style="color:{C_TEXT_SEC};font-size:0.85rem">
+                (음수 = CO₂ 예측 흡착이 H₂O보다 강함, 양수 = H₂O가 더 강함)
+                </span><br>
+                <span style="color:{C_TEXT_SEC};font-size:0.8rem">
+                ⚠️ 이는 <strong style="color:#FF6B6B">실제 선택도가 아니라</strong> 두 기체의 예측 흡착에너지 차이 기반 상대 지표입니다.
+                </span>
+            </div>
+            """, unsafe_allow_html=True)
         if result["co2_vs_so2"] is not None:
             co2so2 = result["co2_vs_so2"]
             st.markdown(f"""
-            **CO₂ vs SO₂:** {co2so2:.4f} eV  
-            (음수 = CO₂ 예측 흡착이 SO₂보다 강함, 양수 = SO₂가 더 강함)  
-            ⚠️ 이는 **실제 선택도가 아니라** 두 기체의 예측 흡착에너지 차이 기반 상대 지표입니다.
-            """)
+            <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+                padding:1rem">
+                <strong style="color:{C_TEXT}">CO₂ vs SO₂:</strong> {co2so2:.4f} eV<br>
+                <span style="color:{C_TEXT_SEC};font-size:0.85rem">
+                (음수 = CO₂ 예측 흡착이 SO₂보다 강함, 양수 = SO₂가 더 강함)
+                </span><br>
+                <span style="color:{C_TEXT_SEC};font-size:0.8rem">
+                ⚠️ 이는 <strong style="color:#FF6B6B">실제 선택도가 아니라</strong> 두 기체의 예측 흡착에너지 차이 기반 상대 지표입니다.
+                </span>
+            </div>
+            """, unsafe_allow_html=True)
 
-        # Uncertainty 요약
-        st.markdown("---")
-        st.subheader("⚠️ Uncertainty 참고사항")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("⚠️ Uncertainty 참고사항", unsafe_allow_html=True)
         for gas in model.VALID_GASES:
             p = result["predictions"][gas]
             if p["model_exists"]:
                 st.info(model.make_prediction_caveat(p["std"], composition_id=None))
 
-        # 다운로드
-        st.subheader("📥 결과 다운로드")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📥 결과 다운로드", unsafe_allow_html=True)
         download_comparison_csv(result_record)
-
         st.success("분석 결과가 세션 기록에 저장되었습니다.")
 
 
 def render_recommend_promise():
-    """기능 1: 유망 조성 추천."""
-    st.title("⭐ 유망 조성 추천")
-    st.markdown("""
-    CO₂ 흡착 강도와 H₂O·SO₂ 대비 상대 지표, 예측 Uncertainty를 함께 고려하여
-    CO₂ 포집에 유망할 가능성이 있는 표면 조성을 추천합니다.
-    """)
+    st.markdown(section_label("유망 조성 추천"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1.5rem;max-width:700px">
+        CO₂ 흡착 강도와 H₂O·SO₂ 대비 상대 지표, 예측 Uncertainty를 함께 고려하여
+        CO₂ 포집에 <strong style="color:{C_EMERALD}">유망할 가능성이 있는</strong> 표면 조성을 추천합니다.
+    </p>
+    """, unsafe_allow_html=True)
 
-    # 가중치 표시
-    st.subheader("⚙️ 추천 기준 설정 (사이드바에서 조절 가능)")
+    st.markdown("⚙️ 추천 기준 설정 (사이드바에서 조절 가능)", unsafe_allow_html=True)
     c1, c2, c3 = st.columns(3)
     with c1:
-        st.metric("선택성 가중치 (w_sel)", w_sel)
+        st.metric("선택성 가중치 (w_sel)", st.session_state.get("w_sel", model.DEFAULT_W_SEL))
     with c2:
-        st.metric("Uncertainty 페널티 (w_unc)", w_unc)
+        st.metric("Uncertainty 페널티 (w_unc)", st.session_state.get("w_unc", model.DEFAULT_W_UNC))
     with c3:
         st.metric("추천 개수 (top_n)", 5)
 
-    st.markdown("""
-    **점수 계산식:**  
-    `score = −mean_CO₂ + w_sel × max(0, mean_H₂O − mean_CO₂) + w_sel × max(0, mean_SO₂ − mean_CO₂) − w_unc × std_CO₂`
+    st.markdown(f"""
+    <div style="font-size:0.8rem;color:{C_TEXT_SEC};line-height:1.5;margin-bottom:1.5rem">
+        <strong style="color:{C_TEXT}">점수 계산식:</strong> CO₂ 흡착강도 + 선택성 보정 − Uncertainty 페널티<br>
+        • CO₂가 강하게 흡착될수록 높은 점수<br>
+        • CO₂가 H₂O·SO₂보다 상대적으로 강하면 보너스 (<strong style="color:{C_EMERALD}">실제 선택도 아님</strong>)<br>
+        • Uncertainty(표준편차)가 크면 페널티
+    </div>
+    """, unsafe_allow_html=True)
 
-    - **−mean_CO₂**: CO₂ 흡착 강도 (더 강한 흡착 = 더 큰 점수)
-    - **선택성 항**: CO₂가 H₂O·SO₂보다 강하게 흡착될 예측일 때 보너스 (실제 선택도 아님)
-    - **−w_unc × std_CO₂**: Uncertainty 페널티
-    """)
-
-    # 실행
-    st.subheader("📊 유망 조성 추천 실행")
+    st.markdown("📊 유망 조성 추천 실행", unsafe_allow_html=True)
     top_n = st.number_input("추천 개수", min_value=1, max_value=20, value=5, step=1, key="promise_topn")
 
     if st.button("⭐ 유망 조성 추천", type="primary", key="promise_run"):
@@ -934,32 +1484,28 @@ def render_recommend_promise():
             st.stop()
 
         results = model.recommend_promising_compositions(
-            gpr, top_n=top_n, w_sel=w_sel, w_unc=w_unc
+            gpr, top_n=top_n, w_sel=st.session_state.get("w_sel", model.DEFAULT_W_SEL), w_unc=st.session_state.get("w_unc", model.DEFAULT_W_UNC)
         )
 
         if not results:
             st.warning("추천 결과를 생성할 수 없습니다.")
             st.stop()
 
-        # 결과 저장
         result_record = {
             "type": "promise_recommendation",
             "composition_label": "조성 공간 탐색",
             "w_sel": w_sel,
-            "w_unc": w_unc,
+            "w_unc": st.session_state.get("w_unc", model.DEFAULT_W_UNC),
             "top_n": top_n,
             "results": results,
         }
-        add_to_session_history(f"유망 조성 추천 (w_sel={w_sel}, w_unc={w_unc}, top_n={top_n})", "promise", result_record)
+        add_to_session_history(f"유망 조성 추천 (w_sel={st.session_state.get("w_sel", model.DEFAULT_W_SEL)}, w_unc={st.session_state.get("w_unc", model.DEFAULT_W_UNC)}, top_n={top_n})", "promise", result_record)
 
-        # --- 결과 표시 ---
-        st.markdown("---")
-        st.subheader("📊 추천 결과")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📊 추천 결과", unsafe_allow_html=True)
 
-        # 경고 문구
         st.info(model.make_recommendation_caveat(is_promising=True))
 
-        # C5 관련 특별 경고 (LOO-CV 결과 기반)
         st.warning(
             "⚠️ 추천 결과 해석 시 특별 주의:\n"
             "Leave-One-Out 교차검증에서 C5(O:F=50:50)가 모든 기체에서 최대 예측 오차를 기록했습니다.\n"
@@ -973,7 +1519,6 @@ def render_recommend_promise():
             "본 서비스의 추천은 '잠정적 참고'이며, 실제 DFT 계산으로 확인이 필요합니다."
         )
 
-        # 표
         rec_data = []
         for r in results:
             rec_data.append({
@@ -993,18 +1538,13 @@ def render_recommend_promise():
         rec_df = pd.DataFrame(rec_data)
         st.dataframe(rec_df, use_container_width=True, hide_index=True)
 
-        # 그래프: 상위 조성의 CO₂ 예측값 막대 (오차막대)
         fig = go.Figure()
-        rankings = [r["rank"] for r in results]
-        means = [r["mean_CO2"] for r in results]
-        stds = [r["std_CO2"] for r in results]
         labels = [f"#{r['rank']}\nO={r['composition']['O']:.2f}\nF={r['composition']['F']:.2f}" for r in results]
-
         fig.add_trace(go.Bar(
             x=labels,
-            y=means,
-            error_y=dict(type="data", array=stds, visible=True),
-            marker_color="royalblue",
+            y=[r["mean_CO2"] for r in results],
+            error_y=dict(type="data", array=[r["std_CO2"] for r in results], visible=True),
+            marker_color=C_EMERALD,
             name="CO₂ 예측 흡착에너지",
         ))
         fig.update_layout(
@@ -1012,50 +1552,61 @@ def render_recommend_promise():
             yaxis_title="흡착에너지 (eV)",
             height=500,
             showlegend=False,
+            plot_bgcolor=C_CARD,
+            paper_bgcolor=C_CARD,
+            font=dict(color=C_TEXT),
+            yaxis=dict(gridcolor=C_BORDER),
         )
-        st.plotly_chart(fig, use_container_width=True)
+        st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
-        # 각 후보별 해석
-        st.markdown("---")
-        st.subheader("📝 각 후보별 해석")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📝 각 후보별 해석", unsafe_allow_html=True)
         for r in results:
             with st.expander(f"#{r['rank']} 조성 (O={r['composition']['O']:.3f}, F={r['composition']['F']:.3f}, OH={r['composition']['OH']:.3f})"):
                 st.markdown(f"**CO₂ 예측:** {r['mean_CO2']:.4f} ± {r['std_CO2']:.4f} eV ({r['uncertainty_level']} Uncertainty)")
                 st.markdown(f"**이유:** {r['reason']}")
 
-        # 다운로드
-        st.subheader("📥 결과 다운로드")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📥 결과 다운로드", unsafe_allow_html=True)
         download_promise_csv(result_record)
-
         st.success("분석 결과가 세션 기록에 저장되었습니다.")
 
 
 def render_recommend_dft():
-    """기능 2: DFT 계산 후보 추천."""
-    st.title("🔬 DFT 계산 후보 추천")
-    st.markdown("""
-    모델이 현재 잘 모르는 조성 공간 영역을 찾아, 다음 DFT 계산 대상으로 검토할 조성을 추천합니다.
+    st.markdown(section_label("DFT 계산 후보 추천"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1.5rem;max-width:700px">
+        모델이 현재 잘 모르는 조성 공간 영역을 찾아, 다음 DFT 계산 대상으로 검토할 조성을 추천합니다.
+    </p>
+    """, unsafe_allow_html=True)
 
-    **두 가지 방식으로 후보를 탐색합니다:**
-    1. **UCB 기반**: CO₂ 흡착 잠재력 + Uncertainty 보너스로 점수화 (탐색 중심)
-    2. **Uncertainty 중심**: 순수하게 예측 std가 큰 지점을 찾음
-    """)
-
-    st.subheader("⚙️ 추천 기준 설정 (사이드바에서 조절 가능)")
+    st.markdown("⚙️ 추천 기준 설정 (사이드바에서 조절 가능)", unsafe_allow_html=True)
     c1, c2 = st.columns(2)
     with c1:
-        st.metric("UCB 계수 (k)", k_ucb)
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:8px;
+            padding:0.75rem;text-align:center">
+            <div style="font-size:0.75rem;color:{C_TEXT_SEC};margin-bottom:0.2rem">UCB 계수 (k)</div>
+            <div style="font-size:1.3rem;font-weight:800;color:#FF6B6B">{st.session_state.get("k_ucb", model.DEFAULT_K_UCB)}</div>
+        </div>
+        """, unsafe_allow_html=True)
     with c2:
-        st.metric("Uncertainty 임계값 (eV)", threshold_std)
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:8px;
+            padding:0.75rem;text-align:center">
+            <div style="font-size:0.75rem;color:{C_TEXT_SEC};margin-bottom:0.2rem">Uncertainty 임계값 (eV)</div>
+            <div style="font-size:1.3rem;font-weight:800;color:{C_ACCENT}">{st.session_state.get("threshold_std", model.UNCERTAINTY_LOW_MAX)}</div>
+        </div>
+        """, unsafe_allow_html=True)
 
-    st.markdown("""
-    **UCB 점수:** `score = −mean_CO₂ + k × std_CO₂`  
-    - k가 클수록 Uncertainty를 더 중시 (탐색 강화)
-    - 이 점수는 '흡착에 유리한 조성'을 찾는 점수가 아니라 '모델이 잘 모르는 지점'을 찾는 점수입니다.
-    """)
+    st.markdown(f"""
+    <div style="font-size:0.8rem;color:{C_TEXT_SEC};line-height:1.5;margin-bottom:1.5rem">
+        <strong style="color:{C_TEXT}">UCB 점수</strong>는 CO₂ 흡착 예측과 Uncertainty를 함께 고려한 탐색 점수입니다.<br>
+        k가 클수록 Uncertainty가 큰 조성을 더 적극적으로 탐색합니다.
+    </div>
+    """, unsafe_allow_html=True)
 
-    # 실행
-    st.subheader("📊 DFT 후보 추천 실행")
+    st.markdown("📊 DFT 후보 추천 실행", unsafe_allow_html=True)
     top_n = st.number_input("추천 개수", min_value=1, max_value=20, value=5, step=1, key="dft_topn")
 
     if st.button("🔬 DFT 후보 추천", type="primary", key="dft_run"):
@@ -1064,33 +1615,25 @@ def render_recommend_dft():
             st.error("CO₂ 모델이 없습니다. 흡착 데이터를 입력하고 재학습해주세요.")
             st.stop()
 
-        # 두 방식 결과
-        ucb_results = model.recommend_next_dft_candidates(
-            gpr, top_n=top_n, k=k_ucb
-        )
-        unc_results = model.find_high_uncertainty_compositions(
-            gpr, threshold_std=threshold_std, top_n=top_n
-        )
+        ucb_results = model.recommend_next_dft_candidates(gpr, top_n=top_n, k=st.session_state.get("k_ucb", model.DEFAULT_K_UCB))
+        unc_results = model.find_high_uncertainty_compositions(gpr, threshold_std=st.session_state.get("threshold_std", model.UNCERTAINTY_LOW_MAX), top_n=top_n)
 
-        # 결과 저장
         result_record = {
             "type": "dft_recommendation",
-            "k_ucb": k_ucb,
+            "k_ucb": st.session_state.get("k_ucb", model.DEFAULT_K_UCB),
             "threshold_std": threshold_std,
             "top_n": top_n,
             "ucb_results": ucb_results,
             "unc_results": unc_results,
         }
-        add_to_session_history(f"DFT 후보 추천 (k={k_ucb}, threshold={threshold_std}, top_n={top_n})", "dft", result_record)
+        add_to_session_history(f"DFT 후보 추천 (k={st.session_state.get("k_ucb", model.DEFAULT_K_UCB)}, threshold={st.session_state.get("threshold_std", model.UNCERTAINTY_LOW_MAX)}, top_n={top_n})", "dft", result_record)
 
-        # --- 결과 표시 ---
-        st.markdown("---")
+        st.markdown("---", unsafe_allow_html=True)
 
-        # 경고 문구
         st.info(model.make_recommendation_caveat(is_promising=False))
 
         # 방식 1: UCB
-        st.subheader("방식 1: UCB 기반 추천 (탐색 중심)")
+        st.markdown("방식 1: UCB 기반 추천 (탐색 중심)", unsafe_allow_html=True)
         if not ucb_results:
             st.warning("UCB 추천 결과를 생성할 수 없습니다.")
         else:
@@ -1109,14 +1652,13 @@ def render_recommend_dft():
             ucb_df = pd.DataFrame(ucb_data)
             st.dataframe(ucb_df, use_container_width=True, hide_index=True)
 
-            # 그래프
             fig = go.Figure()
             labels = [f"#{r['rank']}\nO={r['composition']['O']:.2f}\nF={r['composition']['F']:.2f}" for r in ucb_results]
             fig.add_trace(go.Bar(
                 x=labels,
                 y=[r["mean_CO2"] for r in ucb_results],
                 error_y=dict(type="data", array=[r["std_CO2"] for r in ucb_results], visible=True),
-                marker_color="coral",
+                marker_color="#FF6B6B",
                 name="CO₂ 예측값",
             ))
             fig.update_layout(
@@ -1124,26 +1666,29 @@ def render_recommend_dft():
                 yaxis_title="흡착에너지 (eV)",
                 height=450,
                 showlegend=False,
+                plot_bgcolor=C_CARD,
+                paper_bgcolor=C_CARD,
+                font=dict(color=C_TEXT),
+                yaxis=dict(gridcolor=C_BORDER),
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
             for r in ucb_results:
                 with st.expander(f"#{r['rank']} 조성 (O={r['composition']['O']:.3f}, F={r['composition']['F']:.3f}, OH={r['composition']['OH']:.3f})"):
                     st.markdown(f"**CO₂ 예측:** {r['mean_CO2']:.4f} ± {r['std_CO2']:.4f} eV")
-                    st.markdown(f"**UCB 점수:** {r['score']:.4f} (k={k_ucb})")
+                    st.markdown(f"**UCB 점수:** {r['score']:.4f} (k={st.session_state.get("k_ucb", model.DEFAULT_K_UCB)})")
                     st.markdown(f"**이유:** {r['reason']}")
 
-        # 방식 2: Uncertainty 중심
-        st.markdown("---")
-        st.subheader(f"방식 2: Uncertainty 중심 추천 (임계값 ≥ {threshold_std} eV)")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown(f"방식 2: Uncertainty 중심 추천 (임계값 ≥ {threshold_std} eV)", unsafe_allow_html=True)
 
         if not unc_results:
             st.warning("Uncertainty 중심 추천 결과를 생성할 수 없습니다. 임계값을 낮춰보세요.")
         else:
             unc_data = []
-            for r in unc_results:
+            for i, r in enumerate(unc_results):
                 unc_data.append({
-                    "순위": r.get("rank", unc_results.index(r) + 1),
+                    "순위": i + 1,
                     "기체": r["gas"],
                     "O": f"{r['composition']['O']:.3f}",
                     "F": f"{r['composition']['F']:.3f}",
@@ -1155,7 +1700,6 @@ def render_recommend_dft():
             unc_df = pd.DataFrame(unc_data)
             st.dataframe(unc_df, use_container_width=True, hide_index=True)
 
-            # 그래프: 기체별 Uncertainty 막대
             fig = go.Figure()
             for gas in model.VALID_GASES:
                 gas_results = [r for r in unc_results if r["gas"] == gas]
@@ -1170,44 +1714,46 @@ def render_recommend_dft():
                 yaxis_title="예측 표준편차 (eV)",
                 height=400,
                 showlegend=True,
+                plot_bgcolor=C_CARD,
+                paper_bgcolor=C_CARD,
+                font=dict(color=C_TEXT),
+                yaxis=dict(gridcolor=C_BORDER),
             )
-            st.plotly_chart(fig, use_container_width=True)
+            st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
-        # 두 방식의 차이 설명
-        st.markdown("---")
-        st.subheader("📐 두 방식의 차이")
-        st.markdown("""
-        | 기준 | UCB 방식 | Uncertainty 중심 방식 |
-        |------|----------|---------------------|
-        | 점수 | −mean_CO₂ + k×std_CO₂ | std (순수 Uncertainty) |
-        | 초점 | 흡착 잠재력 + Uncertainty | Uncertainty만 |
-        | 상위 결과 | 흡착이 어느 정도 강하게 예측되면서도 불확실한 지점 | 흡착 강도와 무관하게 '모델이 모르는 지점' |
-        | 용도 | 탐색 + 약간의 활용 균형 | 순수 탐색 (모델 개선용) |
-        """)
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📐 두 방식의 차이", unsafe_allow_html=True)
+        st.markdown(f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:10px;
+            padding:1rem;font-size:0.9rem;color:{C_TEXT_SEC}">
+            | 기준 | UCB 방식 | Uncertainty 중심 방식 |
+            |------|----------|---------------------|
+            | 점수 | −mean_CO₂ + k×std_CO₂ | std (순수 Uncertainty) |
+            | 초점 | 흡착 잠재력 + Uncertainty | Uncertainty만 |
+            | 상위 결과 | 흡착이 어느 정도 강하게 예측되면서도 불확실한 지점 | 흡착 강도와 무관하게 '모델이 모르는 지점' |
+            | 용도 | 탐색 + 약간의 활용 균형 | 순수 탐색 (모델 개선용) |
+        </div>
+        """, unsafe_allow_html=True)
 
-        # 다운로드
-        st.subheader("📥 결과 다운로드")
+        st.markdown("---", unsafe_allow_html=True)
+        st.markdown("📥 결과 다운로드", unsafe_allow_html=True)
         download_dft_csv(result_record)
-
         st.success("분석 결과가 세션 기록에 저장되었습니다.")
 
 
 def render_download():
-    """다운로드 화면: 개별 CSV + 종합 보고서."""
-    st.title("📥 다운로드")
-    st.markdown("""
-    현재 세션에서 수행한 분석 결과를 다운로드할 수 있습니다.
+    st.markdown(section_label("다운로드"), unsafe_allow_html=True)
+    st.markdown(f"""
+    <p style="font-size:1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:1.5rem;max-width:700px">
+        현재 세션에서 수행한 분석 결과를 다운로드할 수 있습니다.
+    </p>
+    """, unsafe_allow_html=True)
 
-    - **개별 CSV**: 각 기능별 분석 결과
-    - **종합 보고서**: 현재 세션의 모든 분석 결과를 모은 HTML 보고서
-    """)
-
-    # 세션 기록 표시
     if not st.session_state.analysis_results:
         st.warning("현재 세션에서 수행한 분석이 없습니다. 먼저 기능을 실행해주세요.")
         st.info("사이드바에서 기능을 선택하고 실행하면 here에 기록이 쌓입니다.")
     else:
-        st.subheader("📋 세션 분석 기록")
+        st.markdown("📋 세션 분석 기록", unsafe_allow_html=True)
 
         for i, entry in enumerate(st.session_state.analysis_results):
             with st.expander(f"{i+1}. {entry['title']} ({entry['timestamp']})"):
@@ -1236,10 +1782,9 @@ def render_download():
                     st.markdown(f"- k(UCB): {r['k_ucb']}, threshold: {r['threshold_std']}")
                     st.markdown(f"- UCB 후보: {len(r['ucb_results'])}개, Uncertainty 후보: {len(r['unc_results'])}개")
 
-        st.markdown("---")
+        st.markdown("---", unsafe_allow_html=True)
 
-        # 개별 다운로드 버튼
-        st.subheader("📄 개별 결과 다운로드")
+        st.markdown("📄 개별 결과 다운로드", unsafe_allow_html=True)
 
         has_pred = any(e["type"] == "prediction" for e in st.session_state.analysis_results)
         has_cmp = any(e["type"] == "comparison" for e in st.session_state.analysis_results)
@@ -1280,13 +1825,14 @@ def render_download():
                     mime="text/csv",
                 )
 
-        st.markdown("---")
+        st.markdown("---", unsafe_allow_html=True)
 
-        # 종합 보고서 다운로드
-        st.subheader("📑 종합 보고서 (HTML)")
-        st.markdown("""
-        현재 세션의 모든 분석 결과를 하나의 HTML 보고서로 다운로드합니다.
-        """)
+        st.markdown("📑 종합 보고서 (HTML)", unsafe_allow_html=True)
+        st.markdown(f"""
+        <p style="font-size:0.95rem;color:{C_TEXT_SEC};line-height:1.6">
+            현재 세션의 모든 분석 결과를 하나의 HTML 보고서로 다운로드합니다.
+        </p>
+        """, unsafe_allow_html=True)
 
         if st.button("📑 종합 보고서 다운로드", type="primary"):
             html_content = generate_comprehensive_report(st.session_state.analysis_results)
@@ -1299,11 +1845,10 @@ def render_download():
 
 
 # ============================================================
-# 5. CSV 다운로드 헬퍼 함수
+# CSV 다운로드 헬퍼 함수
 # ============================================================
 
 def download_prediction_csv(record):
-    """예측 결과 CSV 다운로드 (개별 함수 호출용)."""
     df = pd.DataFrame([{
         "조성": record["composition_label"],
         "기체": record["gas"],
@@ -1322,7 +1867,6 @@ def download_prediction_csv(record):
 
 
 def download_comparison_csv(record):
-    """비교 결과 CSV 다운로드."""
     rows = []
     for gas in model.VALID_GASES:
         p = record["predictions"][gas]
@@ -1346,7 +1890,6 @@ def download_comparison_csv(record):
 
 
 def download_promise_csv(record):
-    """유망 조성 추천 CSV 다운로드."""
     rows = []
     for r in record["results"]:
         rows.append({
@@ -1363,7 +1906,7 @@ def download_promise_csv(record):
             "rel_SO₂ (eV)": r["rel_so2"],
             "점수": r["score"],
             "가중치_w_sel": record.get("w_sel", w_sel),
-            "가중치_w_unc": record.get("w_unc", w_unc),
+            "가중치_w_unc": record.get("w_unc", st.session_state.get("w_unc", model.DEFAULT_W_UNC)),
         })
     df = pd.DataFrame(rows)
     csv = df.to_csv(index=False)
@@ -1376,7 +1919,6 @@ def download_promise_csv(record):
 
 
 def generate_prediction_csv(all_results):
-    """세션 내 모든 예측 결과를 CSV로 생성."""
     rows = []
     for e in all_results:
         if e["type"] == "prediction":
@@ -1395,7 +1937,6 @@ def generate_prediction_csv(all_results):
 
 
 def generate_comparison_csv(all_results):
-    """세션 내 모든 비교 결과를 CSV로 생성."""
     rows = []
     for e in all_results:
         if e["type"] == "comparison":
@@ -1417,7 +1958,6 @@ def generate_comparison_csv(all_results):
 
 
 def generate_promise_csv(all_results):
-    """세션 내 모든 유망 조성 추천 결과를 CSV로 생성."""
     rows = []
     for e in all_results:
         if e["type"] == "promise":
@@ -1438,7 +1978,7 @@ def generate_promise_csv(all_results):
                     "rel_SO₂": rec["rel_so2"],
                     "점수": rec["score"],
                     "w_sel": r.get("w_sel", w_sel),
-                    "w_unc": r.get("w_unc", w_unc),
+                    "w_unc": r.get("w_unc", st.session_state.get("w_unc", model.DEFAULT_W_UNC)),
                 })
     if rows:
         return pd.DataFrame(rows).to_csv(index=False)
@@ -1446,7 +1986,6 @@ def generate_promise_csv(all_results):
 
 
 def generate_dft_csv(all_results):
-    """세션 내 모든 DFT 후보 추천 결과를 CSV로 생성."""
     rows = []
     for e in all_results:
         if e["type"] == "dft":
@@ -1485,37 +2024,33 @@ def generate_dft_csv(all_results):
 
 
 # ============================================================
-# 6. 종합 보고서 생성
+# 종합 보고서 생성
 # ============================================================
 
 def generate_comprehensive_report(all_results):
-    """
-    현재 세션의 모든 분석 결과를 HTML 보고서로 생성.
-    표 + 불확실성 주의사항 + 해석 참고 포함.
-    """
     now = datetime.datetime.now().strftime("%Y년 %m월 %d일 %H:%M")
 
     html = f"""<!DOCTYPE html>
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>CO₂ MXene 탐색기 — 분석 보고서</title>
+<title>REACT — CO₂ MXene 분석 보고서</title>
 <style>
-body {{ font-family: 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif; margin: 40px; color: #333; }}
-h1 {{ color: #1a5276; border-bottom: 2px solid #1a5276; padding-bottom: 10px; }}
-h2 {{ color: #2471a3; margin-top: 30px; }}
+body {{ font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; margin: 40px; color: #F4F7F4; background: #031A17; }}
+h1 {{ color: #B5F36D; border-bottom: 2px solid #B5F36D; padding-bottom: 10px; }}
+h2 {{ color: #7BC6A0; margin-top: 30px; }}
 table {{ border-collapse: collapse; width: 100%; margin: 15px 0; }}
-th, td {{ border: 1px solid #bbb; padding: 8px 12px; text-align: center; }}
-th {{ background-color: #1a5276; color: white; }}
-tr:nth-child(even) {{ background-color: #f2f2f2; }}
-.info {{ background-color: #eaf2f8; border-left: 4px solid #2471a3; padding: 12px; margin: 15px 0; }}
-.warning {{ background-color: #fef9e7; border-left: 4px solid #f39c12; padding: 12px; margin: 15px 0; }}
-.meta {{ color: #777; font-size: 0.9em; margin-bottom: 20px; }}
+th, td {{ border: 1px solid rgba(120,210,160,0.3); padding: 8px 12px; text-align: center; color: #F4F7F4; }}
+th {{ background-color: #1D3D36; color: #B5F36D; }}
+tr:nth-child(even) {{ background-color: #0D2924; }}
+.info {{ background-color: #0D2924; border-left: 4px solid #B5F36D; padding: 12px; margin: 15px 0; color: #AABAB3; }}
+.warning {{ background-color: #0D2924; border-left: 4px solid #FF6B6B; padding: 12px; margin: 15px 0; color: #AABAB3; }}
+.meta {{ color: #AABAB3; font-size: 0.9em; margin-bottom: 20px; }}
 </style>
 </head>
 <body>
 
-<h1>🌍 CO₂ MXene 탐색기 — 분석 보고서</h1>
+<h1>🌍 REACT — CO₂ MXene 탐색기 분석 보고서</h1>
 <p class="meta">생성 일시: {now}<br>
 서비스: DFT 계산 결과 기반 GPR 흡착에너지 예측 웹 서비스<br>
 ⚠️ 이 보고서의 모든 예측값은 참고용이며, DFT 계산을 대체하지 않습니다.</p>
@@ -1549,7 +2084,6 @@ tr:nth-child(even) {{ background-color: #f2f2f2; }}
 </div>
 <div class="warning">{r['caveat']}</div>
 """
-
         elif entry["type"] == "comparison":
             r = entry["data"]
             html += f"""
@@ -1574,14 +2108,12 @@ tr:nth-child(even) {{ background-color: #f2f2f2; }}
 ⚠️ 위 상대 지표는 실제 선택도가 아니라 두 기체의 예측 흡착에너지 차이 기반 상대 지표입니다.
 </div>
 """
-            # Uncertainty 요약
             html += "<div class='warning'><strong>Uncertainty 참고사항:</strong><ul>"
             for gas in model.VALID_GASES:
                 p = r["predictions"][gas]
                 if p["model_exists"]:
                     html += f"<li>{gas}: {model.make_prediction_caveat(p['std'], composition_id=None)}</li>"
             html += "</ul></div>"
-
         elif entry["type"] == "promise":
             r = entry["data"]
             html += f"""
@@ -1595,7 +2127,6 @@ tr:nth-child(even) {{ background-color: #f2f2f2; }}
             html += "</table>"
             for rec in r["results"]:
                 html += f"<p><b>#{rec['rank']} 해석:</b> {rec['reason']}</p>"
-
         elif entry["type"] == "dft":
             r = entry["data"]
             html += f"""
@@ -1622,8 +2153,8 @@ tr:nth-child(even) {{ background-color: #f2f2f2; }}
             html += "</table>"
 
     html += """
-<hr style="margin-top: 40px;">
-<p style="color: #777; font-size: 0.85em;">
+<hr style="margin-top: 40px; border-color: rgba(120,210,160,0.2);">
+<p style="color: #AABAB3; font-size: 0.85em;">
 <b>면책 문구:</b> 이 보고서의 모든 예측값과 추천은 현재 학습 데이터(기체별 7개 조성) 기반으로 계산되었으며,
 실제 DFT 계산 결과 및 실험 결과와 다를 수 있습니다.
 이 서비스는 DFT 계산을 대체하지 않으며, 소재 탐색의 보조 도구로 활용해야 합니다.
@@ -1636,7 +2167,7 @@ tr:nth-child(even) {{ background-color: #f2f2f2; }}
 
 
 # ============================================================
-# 3. 화면 렌더링 (모든 함수 정의 후 호출)
+# 화면 렌더링 (함수 정의 후 호출)
 # ============================================================
 
 if menu_key == "home":
@@ -1655,20 +2186,3 @@ elif menu_key == "recommend_dft":
     render_recommend_dft()
 elif menu_key == "download":
     render_download()
-
-
-# ============================================================
-# 7. 실행 안내 (앱 시작 시 콘솔에 출력)
-# ============================================================
-
-if __name__ == "__main__":
-    print("=" * 60)
-    print("CO₂ MXene 탐색기 — Streamlit 웹 서비스")
-    print("=" * 60)
-    print(f"데이터 폴더: {os.path.abspath(model.DATA_DIR)}")
-    print(f"조성 파일: {model.COMPOSITIONS_FILE}")
-    print(f"흡착 데이터 파일: {model.ADSORPTION_FILE}")
-    print("=" * 60)
-    print("Streamlit 실행: streamlit run app.py")
-    print("기본 주소: http://localhost:8501")
-    print("=" * 60)
