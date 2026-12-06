@@ -130,15 +130,19 @@ def inject_dashboard_css():
         border-radius: 8px !important;
         padding: 0.5rem 1rem !important;
         margin-bottom: 0.4rem !important;
+        background: rgba(29,61,54,0.95) !important;
+        border: 1px solid rgba(181,243,109,0.4) !important;
+        backdrop-filter: blur(2px) !important;
     }}
     .stSidebar .stRadio > label:hover {{
-        background: {C_PRIMARY} !important;
-        border-color: {C_EMERALD} !important;
+        background: rgba(29,61,54,1) !important;
+        border-color: rgba(181,243,109,0.6) !important;
     }}
     .stSidebar .stRadio > label:has(input:checked) {{
-        background: {C_PRIMARY} !important;
+        background: rgba(181,243,109,0.25) !important;
         border-color: {C_EMERALD} !important;
         color: {C_EMERALD} !important;
+        font-weight: 600 !important;
     }}
     .stSidebar .stButton > button {{
         background: {C_PRIMARY} !important;
