@@ -361,6 +361,24 @@ def inject_dashboard_css():
 
 
 inject_dashboard_css()
+# 사이드바 텍스트 검정색 (data-testid 기반)
+st.markdown(
+    """
+    <style>
+    [data-testid="stSidebar"] p,
+    [data-testid="stSidebar"] span,
+    [data-testid="stSidebar"] label,
+    [data-testid="stRadio"] label,
+    [data-testid="stRadio"] label div,
+    [data-testid="stRadio"] label p,
+    [data-testid="stRadio"] label span {
+        color: #111111 !important;
+        opacity: 1 !important;
+    }
+    </style>
+    """,
+    unsafe_allow_html=True,
+)
 
 
 # ============================================================
