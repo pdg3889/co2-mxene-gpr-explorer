@@ -16,6 +16,19 @@ import plotly.graph_objects as go
 import plotly.express as px
 import streamlit as st
 
+# 랜딩페이지 함수 임포트
+from landing import (
+    inject_css as landing_inject_css,
+    render_header as landing_render_header,
+    render_hero as landing_render_hero,
+    render_problem_solution as landing_render_problem_solution,
+    render_features as landing_render_features,
+    render_how_it_works as landing_render_how_it_works,
+    render_expected_value as landing_render_expected_value,
+    render_final_cta as landing_render_final_cta,
+    render_footer as landing_render_footer,
+)
+
 
 # ============================================================
 # 0. 페이지 설정 & 컬러
@@ -435,6 +448,34 @@ def card(title, body, accent="emerald"):
 # 사이드바
 # ============================================================
 
+# ============================================================
+# 랜딩페이지 → 본 서비스 전환 로직
+# ============================================================
+if "show_dashboard" not in st.session_state:
+    st.session_state.show_dashboard = False
+
+if not st.session_state.show_dashboard:
+    # 랜딩페이지 렌더링
+    landing_inject_css()
+    landing_render_header()
+    landing_render_hero()
+    landing_render_problem_solution()
+    landing_render_features()
+    landing_render_how_it_works()
+    landing_render_expected_value()
+    landing_render_final_cta()
+    landing_render_footer()
+
+    # 시작하기 버튼 (본 서비스로 이동)
+    st.markdown("---")
+    if st.button("🚀 분석 대시보드로 이동하기", use_container_width=True, type="primary"):
+        st.session_state.show_dashboard = True
+        st.rerun()
+    st.stop()
+
+# ============================================================
+# 사이드바
+# ============================================================
 with st.sidebar:
     st.markdown(f"""
     <div style="display:flex;align-items:center;gap:0.75rem;margin-bottom:1.5rem;padding-bottom:1rem;
