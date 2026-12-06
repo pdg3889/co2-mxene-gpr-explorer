@@ -477,6 +477,13 @@ if not st.session_state.show_dashboard:
     landing_inject_css()
     landing_render_header()
     landing_render_hero()
+
+    # 히어로 영역 아래에 전환 버튼 추가
+    st.markdown("---")
+    if st.button("🚀 분석 대시보드 시작하기", use_container_width=True, type="primary"):
+        st.session_state.show_dashboard = True
+        st.rerun()
+
     landing_render_problem_solution()
     landing_render_features()
     landing_render_how_it_works()
@@ -484,11 +491,6 @@ if not st.session_state.show_dashboard:
     landing_render_final_cta()
     landing_render_footer()
 
-    # 시작하기 버튼 (본 서비스로 이동)
-    st.markdown("---")
-    if st.button("🚀 분석 대시보드로 이동하기", use_container_width=True, type="primary"):
-        st.session_state.show_dashboard = True
-        st.rerun()
     st.stop()
 
 # ============================================================

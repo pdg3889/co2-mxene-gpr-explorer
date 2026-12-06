@@ -19,7 +19,7 @@ C_TEXT_SEC     = "#AABAB3"
 C_BORDER       = "rgba(120, 210, 160, 0.2)"
 
 BRAND = "REACT"
-URL_DASHBOARD = "http://localhost:8501"
+# URL_DASHBOARD = "http://localhost:8501"  # 사용 안 함 (내부 전환)
 
 
 def svg_badge(text, color):
@@ -511,9 +511,9 @@ def render_hero():
                 </div>
                 <!-- 오른쪽 -->
                 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1rem">
-                    <a href="{URL_DASHBOARD}" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#A8E05A);color:#031A17;border:none;border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(181,243,109,0.3);transition:transform 0.25s,box-shadow 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
+                    <div style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#A8E05A);color:#031A17;border:none;border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(181,243,109,0.3);transition:transform 0.25s,box-shadow 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
                         분석 대시보드 시작하기 →
-                    </a>
+                    </div>
                     <a href="#problem-solution" style="display:inline-flex;align-items:center;gap:0.5rem;background:transparent;color:{C_TEXT};border:1px solid rgba(120,210,160,0.2);border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:600;text-decoration:none;transition:border-color 0.25s,color 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
                                             작동 방식 알아보기
                     </a>
@@ -729,7 +729,7 @@ def render_final_cta():
             <div style="position:absolute;bottom:-60px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(120,210,160,0.1) 0%,transparent 70%)"></div>
             <h2 style="font-size:2.4rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:1rem;position:relative;z-index:1">지금 분석을 시작하세요</h2>
             <p style="font-size:1.1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:2rem;position:relative;z-index:1">DFT 데이터로 예측하는 더 넓은 소재의 가능성을 직접 확인해보세요</p>
-            <a href="{URL_DASHBOARD}" target="_blank" style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#A8E05A);color:#031A17;border:none;border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(181,243,109,0.3);transition:transform 0.25s,box-shadow 0.25s;position:relative;z-index:1">
+            <a href="#" style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#A8E05A);color:#031A17;border:none;border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(181,243,109,0.3);transition:transform 0.25s,box-shadow 0.25s;position:relative;z-index:1">
                 분석 대시보드 시작하기 →
             </a>
             <div style="margin-top:1.5rem;font-size:0.8rem;color:{C_TEXT_SEC};position:relative;z-index:1">GPR 예측 모델은 참고용입니다. 실제 소재 성능은 DFT 계산 및 실험으로 확인하세요.</div>
@@ -765,8 +765,8 @@ def render_footer():
                         <span style="font-size:0.55rem;font-weight:600;color:{C_EMERALD};background:{C_EMERALD_SOFT};border:1px solid rgba(181,243,109,0.3);padding:0.15rem 0.5rem;border-radius:999px;letter-spacing:0.1em;text-transform:uppercase">AI × DFT</span>
                     </div>
                     <div style="display:flex;gap:2rem;font-size:0.9rem">
-                        <a href="{URL_DASHBOARD}" target="_blank" style="color:{C_TEXT_SEC};text-decoration:none;transition:color 0.2s">대시보드</a>
-                        <a href="{URL_DASHBOARD}" target="_blank" style="color:{C_TEXT_SEC};text-decoration:none;transition:color 0.2s">작동 방식</a>
+                        <a href="#" style="color:{C_TEXT_SEC};text-decoration:none;transition:color 0.2s">대시보드</a>
+                        <a href="#problem-solution" style="color:{C_TEXT_SEC};text-decoration:none;transition:color 0.2s">작동 방식</a>
                     </div>
                 </div>
                 <div style="max-width:1100px;margin:1.5rem auto 0;padding-top:1.5rem;border-top:1px solid rgba(120,210,160,0.2);font-size:0.8rem;color:{C_TEXT_SEC};display:flex;justify-content:space-between;flex-wrap:wrap;gap:0.5rem">
