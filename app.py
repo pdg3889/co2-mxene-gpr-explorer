@@ -356,6 +356,12 @@ def inject_dashboard_css():
         color: inherit !important;
     }}
 
+    .stSidebar {{
+        background: {C_BG_SECTION} !important;
+    }}
+    [data-testid="stSidebar"] {{
+        background: {C_BG_SECTION} !important;
+    }}
     </style>
     """, unsafe_allow_html=True)
 
@@ -374,6 +380,12 @@ st.markdown(
     [data-testid="stRadio"] label span {{
         color: #111111 !important;
         opacity: 1 !important;
+    }}
+    .stSidebar {{
+        background: {C_BG_SECTION} !important;
+    }}
+    [data-testid="stSidebar"] {{
+        background: {C_BG_SECTION} !important;
     }}
     </style>
     """,
