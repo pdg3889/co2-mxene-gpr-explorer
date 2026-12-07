@@ -1145,8 +1145,8 @@ def render_model_status():
                 plot_bgcolor=C_CARD,
                 paper_bgcolor=C_CARD,
                 font=dict(color="#FFFFFF", size=11),
-                yaxis=dict(gridcolor=C_BORDER, zeroline=True, zerolinecolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
-                xaxis=dict(gridcolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
+                yaxis=dict(gridcolor=C_BORDER, zeroline=True, zerolinecolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
+                xaxis=dict(gridcolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
             )
             # 0선 강조
             fig.add_shape(
@@ -1345,8 +1345,8 @@ def render_prediction():
             plot_bgcolor=C_CARD,
             paper_bgcolor=C_CARD,
             font=dict(color="#FFFFFF"),
-            yaxis=dict(gridcolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
-            xaxis=dict(gridcolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
+            yaxis=dict(gridcolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
+            xaxis=dict(gridcolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
@@ -1499,7 +1499,7 @@ def render_comparison():
             plot_bgcolor=C_CARD,
             paper_bgcolor=C_CARD,
             font=dict(color="#FFFFFF"),
-            yaxis=dict(gridcolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
+            yaxis=dict(gridcolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
@@ -1661,7 +1661,7 @@ def render_recommend_promise():
             plot_bgcolor=C_CARD,
             paper_bgcolor=C_CARD,
             font=dict(color="#FFFFFF"),
-            yaxis=dict(gridcolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
+            yaxis=dict(gridcolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
@@ -1775,7 +1775,7 @@ def render_recommend_dft():
                 plot_bgcolor=C_CARD,
                 paper_bgcolor=C_CARD,
                 font=dict(color="#FFFFFF"),
-                yaxis=dict(gridcolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
+                yaxis=dict(gridcolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
             )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
 
@@ -1829,7 +1829,7 @@ def render_recommend_dft():
                 plot_bgcolor=C_CARD,
                 paper_bgcolor=C_CARD,
                 font=dict(color="#FFFFFF"),
-                yaxis=dict(gridcolor=C_BORDER, titlefont=dict(color="#FFFFFF"), tickfont=dict(color="#FFFFFF")),
+                yaxis=dict(gridcolor=C_BORDER, title=dict(font=dict(color="#FFFFFF")), tickfont=dict(color="#FFFFFF")),
                 legend=dict(font=dict(color="#FFFFFF")),
             )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
