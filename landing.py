@@ -464,6 +464,24 @@ div[data-key="hero_start_btn"] > button {{
 div[data-key="hero_start_btn"] > button:hover {{
     background: #9FE855 !important;
 }}
+
+/* 히어로 영역 대시보드 전환 버튼 (넓은 바, 연두색) */
+div[data-key="hero_start_btn_hero"] > button {{
+    background: #B5F36D !important;
+    color: #031A17 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 1rem 2rem !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    width: 100% !important;
+    display: block !important;
+    text-align: center !important;
+}}
+div[data-key="hero_start_btn_hero"] > button:hover {{
+    background: #9FE855 !important;
+}}
 </style>
     """,
         unsafe_allow_html=True,
