@@ -448,7 +448,7 @@ footer {{ background: {C_BG}; border-top: 1px solid rgba(120,210,160,0.2); paddi
 
 <style>
 /* 대시보드 전환 버튼 스타일 (연두색, st.button용) */
-div[data-key="hero_start_btn"] > button {
+div[data-key="hero_start_btn"] > button {{
     background: linear-gradient(135deg, #B5F36D, #9FE855) !important;
     color: #031A17 !important;
     border: none !important;
@@ -466,14 +466,14 @@ div[data-key="hero_start_btn"] > button {
     text-align: center !important;
     line-height: 1.5 !important;
     white-space: nowrap !important;
-}
-div[data-key="hero_start_btn"] > button:hover {
+}}
+div[data-key="hero_start_btn"] > button:hover {{
     transform: translateY(-2px) !important;
     box-shadow: 0 8px 30px rgba(181,243,109,0.5) !important;
-}
-div[data-key="hero_start_btn"] > button:active {
+}}
+div[data-key="hero_start_btn"] > button:active {{
     transform: translateY(0) !important;
-}
+}}
 </style>
     """,
         unsafe_allow_html=True,
