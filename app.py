@@ -1120,6 +1120,13 @@ def render_model_status():
                 st.dataframe(df_data, use_container_width=True, hide_index=True)
 
             # 막대 그래프: 조성별 흡착에너지
+            gas_name_kr = {"CO2": "이산화탄소(CO₂)", "H2O": "물(H₂O)", "SO2": "이산화황(SO₂)"}[gas]
+            st.markdown(
+                f'<p style="color:#FFFFFF;font-size:0.9rem;margin-bottom:0.5rem">'
+                f'<b>{gas_name_kr} 흡착에너지</b> — DFT로 계산한 {len(labels)}개 학습 조성의 '
+                f'흡착에너지(eV) 분포. 음수(녹색)는 유리한 흡착, 양수(적색)는 불리한 흡착.</p>',
+                unsafe_allow_html=True,
+            )
             fig = go.Figure()
             labels = [f"#{i+1}" for i in range(len(y))]
             colors = [C_EMERALD if val < 0 else "#FF6B6B" for val in y]
@@ -1324,6 +1331,12 @@ def render_prediction():
             marker_color=C_EMERALD,
             name="예측값",
         ))
+        st.markdown(
+            f'<p style="color:#FFFFFF;font-size:0.9rem;margin-bottom:0.5rem">'
+            f'<b>{comp_label}</b> — 선택한 조성에서 {gas}의 흡착에너지 예측값. '
+            f'막대는 GPR 예측 평균, 오차막대는 LOO 교차검증 표준편차.</p>',
+            unsafe_allow_html=True,
+        )
         fig.update_layout(
             title=f"{comp_label} — {gas} 흡착에너지 예측",
             yaxis_title="흡착에너지 (eV)",
@@ -1471,6 +1484,13 @@ def render_comparison():
             marker_color=colors,
             name="예측 흡착에너지",
         ))
+        st.markdown(
+            f'<p style="color:#FFFFFF;font-size:0.9rem;margin-bottom:0.5rem">'
+            f'<b>{comp_label}</b> — CO₂·H₂O·SO₂ 세 기체 흡착에너지 비교. '
+            f'각 막대는 해당 기체 예측 흡착에너지, 오차막대는 불확실성. '
+            f'음수(녹색/파란색): 유리한 흡착, 양수(적색/주황색): 불리한 흡착.</p>',
+            unsafe_allow_html=True,
+        )
         fig.update_layout(
             title=f"{comp_label} — 3기체 흡착에너지 비교",
             yaxis_title="흡착에너지 (eV)",
@@ -1574,7 +1594,7 @@ def render_recommend_promise():
         result_record = {
             "type": "promise_recommendation",
             "composition_label": "조성 공간 탐색",
-            "w_sel": w_sel,
+            "w_sel": st.session_state.get("w_sel", model.DEFAULT_W_SEL),
             "w_unc": st.session_state.get("w_unc", model.DEFAULT_W_UNC),
             "top_n": top_n,
             "results": results,
@@ -1627,6 +1647,12 @@ def render_recommend_promise():
             marker_color=C_EMERALD,
             name="CO₂ 예측 흡착에너지",
         ))
+        st.markdown(
+            f'<p style="color:#FFFFFF;font-size:0.9rem;margin-bottom:0.5rem">'
+            f'<b>유망 조성 추천 (UCB 기반)</b> — 상위 {top_n}개 조성의 CO₂ 예측 흡착에너지. '
+            f'UCB 알고리즘으로 탐색(높은 불확실성)과 활용(낮은 에너지) 균형.</p>',
+            unsafe_allow_html=True,
+        )
         fig.update_layout(
             title=f"상위 {top_n}개 유망 조성 — CO₂ 예측 흡착에너지",
             yaxis_title="흡착에너지 (eV)",
@@ -1701,7 +1727,7 @@ def render_recommend_dft():
         result_record = {
             "type": "dft_recommendation",
             "k_ucb": st.session_state.get("k_ucb", model.DEFAULT_K_UCB),
-            "threshold_std": threshold_std,
+            "threshold_std": st.session_state.get("threshold_std", model.UNCERTAINTY_LOW_MAX),
             "top_n": top_n,
             "ucb_results": ucb_results,
             "unc_results": unc_results,
@@ -1789,6 +1815,12 @@ def render_recommend_dft():
                         y=[r["std"] for r in gas_results],
                         name=gas,
                     ))
+            st.markdown(
+                '<p style="color:#FFFFFF;font-size:0.9rem;margin-bottom:0.5rem">'
+                '<b>Uncertainty 중심 추천</b> — 기체별 예측 표준편차(std) 상위 조성. '
+                '높은 std는 모델 불확실성이 큰 영역, DFT 측정 우선순위.</p>',
+                unsafe_allow_html=True,
+            )
             fig.update_layout(
                 title=f"Uncertainty 중심 상위 조성 — 기체별 예측 std",
                 yaxis_title="예측 표준편차 (eV)",
