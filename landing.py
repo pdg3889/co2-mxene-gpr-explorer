@@ -447,7 +447,7 @@ footer {{ background: {C_BG}; border-top: 1px solid rgba(120,210,160,0.2); paddi
 }}
     <style>
     /* 대시보드 전환 버튼 스타일 (연두색) */
-    .dashboard-start-btn {{
+    #hero-start-btn {{
         display: inline-flex !important;
         align-items: center !important;
         gap: 0.5rem !important;
@@ -462,12 +462,18 @@ footer {{ background: {C_BG}; border-top: 1px solid rgba(120,210,160,0.2); paddi
         cursor: pointer !important;
         transition: transform 0.2s, box-shadow 0.2s !important;
     }}
-    .dashboard-start-btn:hover {{
+    #hero-start-btn:hover {{
         transform: translateY(-2px) !important;
         box-shadow: 0 8px 30px rgba(181,243,109,0.5) !important;
     }}
+    <script>
+    function startDashboard() {{
+        const url = new URL(window.location.href);
+        url.searchParams.set('start_dashboard', '1');
+        window.location.href = url.toString();
+    }}
+    </script>
     </style>
-</style>
 """,
         unsafe_allow_html=True,
     )
@@ -534,12 +540,9 @@ def render_hero():
                 </div>
                 <!-- 오른쪽 -->
                 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1rem">
-                    <button onclick="document.getElementById('dashboard-start-form').submit()" style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#9FE855);color:#031A17;border:none;border-radius:12px;padding:0.85rem 1.8rem;font-size:1rem;font-weight:700;box-shadow:0 4px 20px rgba(181,243,109,0.35);cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;width:100%;max-width:320px;text-align:center;justify-content:center">
+                    <button id="hero-start-btn" onclick="startDashboard()" style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#9FE855);color:#031A17;border:none;border-radius:12px;padding:0.85rem 1.8rem;font-size:1rem;font-weight:700;box-shadow:0 4px 20px rgba(181,243,109,0.35);cursor:pointer;transition:transform 0.2s,box-shadow 0.2s;width:100%;max-width:320px;text-align:center;justify-content:center">
                         분석 대시보드 시작하기
                     </button>
-                    <form id="dashboard-start-form" method="get" style="display:none" action="">
-                        <input type="hidden" name="start_dashboard" value="1">
-                    </form>
                     <a href="#problem-solution" style="display:inline-flex;align-items:center;gap:0.5rem;background:transparent;color:{C_TEXT};border:1px solid rgba(120,210,160,0.2);border-radius:10px;padding:0.85rem 1.8rem;font-size:1rem;font-weight:600;text-decoration:none;transition:border-color 0.25s,color 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
                                             작동 방식 알아보기
                     </a>
