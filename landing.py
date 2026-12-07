@@ -464,6 +464,23 @@ div[data-key="hero_start_btn"] > button {{
 div[data-key="hero_start_btn"] > button:hover {{
     background: #9FE855 !important;
 }}
+/* 랜딩페이지 상단 전환 버튼 */
+div[data-key="landing_start_btn"] > button {{
+    background: #B5F36D !important;
+    color: #031A17 !important;
+    border: none !important;
+    border-radius: 8px !important;
+    padding: 1rem 2rem !important;
+    font-size: 1.1rem !important;
+    font-weight: 700 !important;
+    cursor: pointer !important;
+    width: 100% !important;
+    display: block !important;
+    text-align: center !important;
+}}
+div[data-key="landing_start_btn"] > button:hover {{
+    background: #9FE855 !important;
+}}
 </style>
     """,
         unsafe_allow_html=True,
@@ -540,6 +557,18 @@ def render_hero():
             </div>
         """,
         unsafe_allow_html=True,
+    )
+
+    # 랜딩페이지 상단 대시보드 전환 버튼
+    def _landing_start_dashboard():
+        st.session_state.show_dashboard = True
+        st.rerun()
+
+    st.button(
+        "분석 대시보드 시작하기",
+        on_click=_landing_start_dashboard,
+        key="landing_start_btn",
+        use_container_width=True,
     )
 # ============================================================
 # Problem & Solution

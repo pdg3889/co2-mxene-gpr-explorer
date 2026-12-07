@@ -1137,7 +1137,7 @@ def render_model_status():
                 showlegend=False,
                 plot_bgcolor=C_CARD,
                 paper_bgcolor=C_CARD,
-                font=dict(color=C_TEXT, size=11),
+                font=dict(color="#FFFFFF", size=11),
                 yaxis=dict(gridcolor=C_BORDER, zeroline=True, zerolinecolor=C_BORDER),
                 xaxis=dict(gridcolor=C_BORDER),
             )
@@ -1331,7 +1331,7 @@ def render_prediction():
             showlegend=False,
             plot_bgcolor=C_CARD,
             paper_bgcolor=C_CARD,
-            font=dict(color=C_TEXT),
+            font=dict(color="#FFFFFF"),
             yaxis=dict(gridcolor=C_BORDER),
             xaxis=dict(gridcolor=C_BORDER),
         )
@@ -1478,7 +1478,7 @@ def render_comparison():
             showlegend=False,
             plot_bgcolor=C_CARD,
             paper_bgcolor=C_CARD,
-            font=dict(color=C_TEXT),
+            font=dict(color="#FFFFFF"),
             yaxis=dict(gridcolor=C_BORDER),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -1634,7 +1634,7 @@ def render_recommend_promise():
             showlegend=False,
             plot_bgcolor=C_CARD,
             paper_bgcolor=C_CARD,
-            font=dict(color=C_TEXT),
+            font=dict(color="#FFFFFF"),
             yaxis=dict(gridcolor=C_BORDER),
         )
         st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -1748,7 +1748,7 @@ def render_recommend_dft():
                 showlegend=False,
                 plot_bgcolor=C_CARD,
                 paper_bgcolor=C_CARD,
-                font=dict(color=C_TEXT),
+                font=dict(color="#FFFFFF"),
                 yaxis=dict(gridcolor=C_BORDER),
             )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
@@ -1796,7 +1796,7 @@ def render_recommend_dft():
                 showlegend=True,
                 plot_bgcolor=C_CARD,
                 paper_bgcolor=C_CARD,
-                font=dict(color=C_TEXT),
+                font=dict(color="#FFFFFF"),
                 yaxis=dict(gridcolor=C_BORDER),
             )
             st.plotly_chart(fig, use_container_width=True, config={"displayModeBar": False})
