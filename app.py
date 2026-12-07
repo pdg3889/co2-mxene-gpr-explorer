@@ -1970,7 +1970,7 @@ def download_prediction_csv(record):
         "Uncertainty 수준": record["uncertainty_level"],
         "timestamp": record.get("timestamp", datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")),
     }])
-    csv = df.to_csv(index=False)
+    csv = df.to_csv(index=False, encoding="utf-8-sig")
     st.download_button(
         "🔮 예측 결과 CSV 다운로드",
         data=csv,
@@ -1993,7 +1993,7 @@ def download_comparison_csv(record):
             "co2_vs_so2 (eV)": record["co2_vs_so2"],
         })
     df = pd.DataFrame(rows)
-    csv = df.to_csv(index=False)
+    csv = df.to_csv(index=False, encoding="utf-8-sig")
     st.download_button(
         "⚖️ 비교 결과 CSV 다운로드",
         data=csv,
@@ -2034,7 +2034,7 @@ def download_dft_csv(record):
         })
     if rows:
         df = pd.DataFrame(rows)
-        csv = df.to_csv(index=False)
+        csv = df.to_csv(index=False, encoding="utf-8-sig")
         st.download_button(
             "🔬 DFT 후보 CSV 다운로드",
             data=csv,
@@ -2065,7 +2065,7 @@ def download_promise_csv(record):
             "가중치_w_unc": record.get("w_unc", st.session_state.get("w_unc", model.DEFAULT_W_UNC)),
         })
     df = pd.DataFrame(rows)
-    csv = df.to_csv(index=False)
+    csv = df.to_csv(index=False, encoding="utf-8-sig")
     st.download_button(
         "⭐ 유망 조성 CSV 다운로드",
         data=csv,
@@ -2088,7 +2088,7 @@ def generate_prediction_csv(all_results):
                 "Uncertainty 수준": r["uncertainty_level"],
             })
     if rows:
-        return pd.DataFrame(rows).to_csv(index=False)
+        return pd.DataFrame(rows).to_csv(index=False, encoding="utf-8-sig")
     return "timestamp,composition,gas,mean,std,uncertainty_level\n"
 
 
@@ -2109,7 +2109,7 @@ def generate_comparison_csv(all_results):
                     "co2_vs_so2 (eV)": r["co2_vs_so2"] if r["co2_vs_so2"] is not None else "",
                 })
     if rows:
-        return pd.DataFrame(rows).to_csv(index=False)
+        return pd.DataFrame(rows).to_csv(index=False, encoding="utf-8-sig")
     return "timestamp,composition,gas,mean,std,co2_vs_h2o,co2_vs_so2\n"
 
 
@@ -2137,7 +2137,7 @@ def generate_promise_csv(all_results):
                     "w_unc": r.get("w_unc", st.session_state.get("w_unc", model.DEFAULT_W_UNC)),
                 })
     if rows:
-        return pd.DataFrame(rows).to_csv(index=False)
+        return pd.DataFrame(rows).to_csv(index=False, encoding="utf-8-sig")
     return "rank,O,F,OH,mean_CO2,std_CO2,uncertainty_level,mean_H2O,mean_SO2,rel_h2o,rel_so2,score,w_sel,w_unc\n"
 
 
@@ -2175,7 +2175,7 @@ def generate_dft_csv(all_results):
                     "Unc 수준": rec["uncertainty_level"],
                 })
     if rows:
-        return pd.DataFrame(rows).to_csv(index=False)
+        return pd.DataFrame(rows).to_csv(index=False, encoding="utf-8-sig")
     return "method,rank,O,F,OH,mean,std,uncertainty_level\n"
 
 
