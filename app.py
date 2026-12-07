@@ -478,8 +478,18 @@ if not st.session_state.show_dashboard:
     landing_render_header()
     landing_render_hero()
 
-    # 히어로 영역 아래에 전환 버튼 추가
-    st.markdown("---")
+    # 대시보드로 이동하는 버튼 (히어로 영역 바로 아래에 명확히 배치)
+    st.markdown(
+        f"""
+        <div style="background:{C_CARD};border:1px solid {C_BORDER};border-radius:16px;
+            padding:2rem;margin-top:2rem;text-align:center">
+            <p style="color:{C_TEXT_SEC};font-size:0.9rem;margin-bottom:1rem">
+                위 버튼 클릭 시 CO₂ MXene 흡착에너지 예측 대시보드로 이동합니다.
+            </p>
+        </div>
+        """,
+        unsafe_allow_html=True,
+    )
     if st.button("🚀 분석 대시보드 시작하기", use_container_width=True, type="primary"):
         st.session_state.show_dashboard = True
         st.rerun()
