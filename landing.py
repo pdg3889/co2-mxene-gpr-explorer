@@ -757,6 +757,7 @@ def render_final_cta():
             <div style="position:absolute;bottom:-60px;left:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(120,210,160,0.1) 0%,transparent 70%)"></div>
             <h2 style="font-size:2.4rem;font-weight:800;letter-spacing:-0.02em;margin-bottom:1rem;position:relative;z-index:1">지금 분석을 시작하세요</h2>
             <p style="font-size:1.1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:2rem;position:relative;z-index:1">DFT 데이터로 예측하는 더 넓은 소재의 가능성을 직접 확인해보세요</p>
+        </div>
         """,
         unsafe_allow_html=True,
     )
