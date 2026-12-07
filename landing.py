@@ -445,21 +445,32 @@ footer {{ background: {C_BG}; border-top: 1px solid rgba(120,210,160,0.2); paddi
     .footer-inner {{ flex-direction: column; align-items: center; text-align: center; }}
     .footer-links {{ gap: 1.5rem; }}
 }}
+    <style>
+    /* 대시보드 전환 버튼 스타일 (연두색) */
+    .dashboard-start-btn {
+        display: inline-flex !important;
+        align-items: center !important;
+        gap: 0.5rem !important;
+        background: linear-gradient(135deg, #B5F36D, #9FE855) !important;
+        color: #031A17 !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 0.85rem 1.8rem !important;
+        font-size: 1rem !important;
+        font-weight: 700 !important;
+        box-shadow: 0 4px 20px rgba(181,243,109,0.35) !important;
+        cursor: pointer !important;
+        transition: transform 0.2s, box-shadow 0.2s !important;
+    }
+    .dashboard-start-btn:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 30px rgba(181,243,109,0.5) !important;
+    }
+    </style>
 </style>
 """,
         unsafe_allow_html=True,
     )
-    # 히어로 버튼 클릭 시 대시보드 전환 스크립트
-    st.markdown("""
-
-    // 히어로 연두색 버튼 클릭 시 대시보드 전환
-    document.getElementById('hero-start-btn')?.addEventListener('click', function() {
-        const url = new URL(window.location.href);
-        url.searchParams.set('start_dashboard', '1');
-        window.location.href = url.toString();
-    });
-
-    """, unsafe_allow_html=True)
 
 
 # ============================================================
@@ -497,6 +508,49 @@ def render_header():
 # Hero
 # ============================================================
 def render_hero():
+    # 대시보드 전환 버튼 (오른쪽 컬럼 위치에 배치)
+    def _hero_start_dashboard():
+        st.session_state.show_dashboard = True
+        st.rerun()
+    
+    # CSS로 오른쪽 컬럼 위치에 배치
+    st.markdown("""
+    <style>
+    /* 대시보드 전환 버튼 위치 */
+    div[data-testid="stVerticalBlock"] > div:nth-child(1) {
+        position: absolute !important;
+        top: 52% !important;
+        right: 5% !important;
+        transform: translateY(-50%) !important;
+        z-index: 100 !important;
+    }
+    /* 연두색 버튼 스타일 */
+    div[data-testid="stButton"] button {
+        background: linear-gradient(135deg, #B5F36D, #9FE855) !important;
+        color: #031A17 !important;
+        border: none !important;
+        border-radius: 12px !important;
+        padding: 0.85rem 1.8rem !important;
+        font-size: 1rem !important;
+        font-weight: 700 !important;
+        box-shadow: 0 4px 20px rgba(181,243,109,0.35) !important;
+        cursor: pointer !important;
+    }
+    div[data-testid="stButton"] button:hover {
+        transform: translateY(-2px) !important;
+        box-shadow: 0 8px 30px rgba(181,243,109,0.5) !important;
+    }
+    </style>
+    """, unsafe_allow_html=True)
+    
+    st.button(
+        "분석 대시보드 시작하기",
+        on_click=_hero_start_dashboard,
+        key="hero_start_btn",
+        use_container_width=True,
+        type="primary",
+    )
+    
     st.markdown(
         f"""
         <div style="min-height:85vh;display:flex;align-items:center;padding:3rem 0;position:relative;overflow:hidden">
@@ -531,17 +585,6 @@ def render_hero():
         </div>
         """,
         unsafe_allow_html=True,
-    )
-    # 대시보드 전환 버튼 (콜백 방식)
-    def _hero_start_dashboard():
-        st.session_state.show_dashboard = True
-        st.rerun()
-    
-    st.button(
-        "분석 대시보드 시작하기",
-        on_click=_hero_start_dashboard,
-        key="hero_start_btn",
-        use_container_width=True,
     )
 # ============================================================
 # Problem & Solution
