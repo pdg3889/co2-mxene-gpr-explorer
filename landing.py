@@ -445,27 +445,28 @@ footer {{ background: {C_BG}; border-top: 1px solid rgba(120,210,160,0.2); paddi
     .footer-inner {{ flex-direction: column; align-items: center; text-align: center; }}
     .footer-links {{ gap: 1.5rem; }}
 }}
-    <style>
-    /* 대시보드 전환 버튼 스타일 (연두색, st.button용) */
-    div[data-key="hero_start_btn"] > button {
-        background: linear-gradient(135deg, #B5F36D, #9FE855) !important;
-        color: #031A17 !important;
-        border: none !important;
-        border-radius: 12px !important;
-        padding: 0.85rem 1.8rem !important;
-        font-size: 1rem !important;
-        font-weight: 700 !important;
-        box-shadow: 0 4px 20px rgba(181,243,109,0.35) !important;
-        cursor: pointer !important;
-        transition: transform 0.2s, box-shadow 0.2s !important;
-        width: 100% !important;
-    }
-    div[data-key="hero_start_btn"] > button:hover {
-        transform: translateY(-2px) !important;
-        box-shadow: 0 8px 30px rgba(181,243,109,0.5) !important;
-    }
-    </style>
-""",
+
+<style>
+/* 대시보드 전환 버튼 스타일 (연두색, st.button용) */
+div[data-key="hero_start_btn"] > button {
+    background: linear-gradient(135deg, #B5F36D, #9FE855) !important;
+    color: #031A17 !important;
+    border: none !important;
+    border-radius: 12px !important;
+    padding: 0.85rem 1.8rem !important;
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    box-shadow: 0 4px 20px rgba(181,243,109,0.35) !important;
+    cursor: pointer !important;
+    transition: transform 0.2s, box-shadow 0.2s !important;
+    width: 100% !important;
+}
+div[data-key="hero_start_btn"] > button:hover {
+    transform: translateY(-2px) !important;
+    box-shadow: 0 8px 30px rgba(181,243,109,0.5) !important;
+}
+</style>
+    """,
         unsafe_allow_html=True,
     )
 
