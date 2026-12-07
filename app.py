@@ -471,6 +471,16 @@ def card(title, body, accent="emerald"):
 # ============================================================
 if "show_dashboard" not in st.session_state:
     st.session_state.show_dashboard = False
+    # 쿼리 파라미터로 대시보드 시작 요청 확인
+    if "start_dashboard" in st.query_params and st.query_params.get("start_dashboard") == "1":
+        st.session_state.show_dashboard = True
+        # 파라미터 제거
+        params = dict(st.query_params)
+        if "start_dashboard" in params:
+            del params["start_dashboard"]
+            st.query_params.clear()
+            for k, v in params.items():
+                st.query_params[k] = v
 
 if not st.session_state.show_dashboard:
     # 랜딩페이지 렌더링
