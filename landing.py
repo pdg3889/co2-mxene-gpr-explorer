@@ -531,8 +531,7 @@ def render_hero():
                 </div>
                 <!-- 오른쪽 -->
                 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1rem">
-                    <div style="width:100%;max-width:320px;margin-bottom:1rem;height:46px" id="hero-start-btn-placeholder"></div>
-                    <a href="#problem-solution" style="display:inline-flex;align-items:center;gap:0.5rem;background:transparent;color:{C_TEXT};border:1px solid rgba(120,210,160,0.2);border-radius:10px;padding:0.85rem 1.8rem;font-size:1rem;font-weight:600;text-decoration:none;transition:border-color 0.25s,color 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
+                        <a href="#problem-solution" style="display:inline-flex;align-items:center;gap:0.5rem;background:transparent;color:{C_TEXT};border:1px solid rgba(120,210,160,0.2);border-radius:10px;padding:0.85rem 1.8rem;font-size:1rem;font-weight:600;text-decoration:none;transition:border-color 0.25s,color 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
                                             작동 방식 알아보기
                     </a>
                 </div>
@@ -541,17 +540,6 @@ def render_hero():
             </div>
         """,
         unsafe_allow_html=True,
-    )
-    # 대시보드 전환 버튼 (HTML 아래 배치, 확실한 동작)
-    def _hero_start_dashboard():
-        st.session_state.show_dashboard = True
-        st.rerun()
-    
-    st.button(
-        "분석 대시보드 시작하기",
-        on_click=_hero_start_dashboard,
-        key="hero_start_btn",
-        use_container_width=True,
     )
 # ============================================================
 # Problem & Solution
@@ -761,6 +749,18 @@ def render_final_cta():
             <p style="font-size:1.1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:2rem;position:relative;z-index:1">DFT 데이터로 예측하는 더 넓은 소재의 가능성을 직접 확인해보세요</p>
         """,
         unsafe_allow_html=True,
+    )
+
+    # 대시보드 전환 버튼 (페이지 하단, 확실한 동작)
+    def _start_dashboard():
+        st.session_state.show_dashboard = True
+        st.rerun()
+
+    st.button(
+        "분석 대시보드 시작하기",
+        on_click=_start_dashboard,
+        key="hero_start_btn",
+        use_container_width=True,
     )
 
 
