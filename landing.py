@@ -511,9 +511,6 @@ def render_hero():
                 </div>
                 <!-- 오른쪽 -->
                 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1rem">
-                    <div style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#A8E05A);color:#031A17;border:none;border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(181,243,109,0.3);transition:transform 0.25s,box-shadow 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
-                        분석 대시보드 시작하기 →
-                    </div>
                     <a href="#problem-solution" style="display:inline-flex;align-items:center;gap:0.5rem;background:transparent;color:{C_TEXT};border:1px solid rgba(120,210,160,0.2);border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:600;text-decoration:none;transition:border-color 0.25s,color 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
                                             작동 방식 알아보기
                     </a>
@@ -522,6 +519,17 @@ def render_hero():
         </div>
         """,
         unsafe_allow_html=True,
+    )
+    # 히어로 영역 오른쪽 - 대시보드 시작 버튼 (연두색)
+    def _start_dashboard():
+        st.session_state.show_dashboard = True
+
+    st.button(
+        "분석 대시보드 시작하기 →",
+        use_container_width=True,
+        type="primary",
+        key="hero_start_button",
+        on_click=_start_dashboard,
     )
 # ============================================================
 # Problem & Solution
