@@ -371,10 +371,10 @@ st.markdown(
     [data-testid="stRadio"] label,
     [data-testid="stRadio"] label div,
     [data-testid="stRadio"] label p,
-    [data-testid="stRadio"] label span {
+    [data-testid="stRadio"] label span {{
         color: #111111 !important;
         opacity: 1 !important;
-    }
+    }}
     </style>
     """,
     unsafe_allow_html=True,
