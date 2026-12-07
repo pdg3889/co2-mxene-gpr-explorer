@@ -2001,6 +2001,49 @@ def download_comparison_csv(record):
     )
 
 
+def download_dft_csv(record):
+    rows = []
+    # 방식 1: UCB 추천 결과
+    for r in record.get("ucb_results", []):
+        rows.append({
+            "방식": "UCB",
+            "k": record.get("k_ucb", st.session_state.get("k_ucb", model.DEFAULT_K_UCB)),
+            "순위": r["rank"],
+            "O": r["composition"]["O"],
+            "F": r["composition"]["F"],
+            "OH": r["composition"]["OH"],
+            "CO₂ 예측 (eV)": r["mean_CO2"],
+            "CO₂ Unc (eV)": r["std_CO2"],
+            "Unc 수준": r["uncertainty_level"],
+            "UCB 점수": r["score"],
+        })
+    # 방식 2: Uncertainty 중심 추천 결과
+    for r in record.get("unc_results", []):
+        rows.append({
+            "방식": "Uncertainty 중심",
+            "threshold": record.get("threshold_std", st.session_state.get("threshold_std", model.UNCERTAINTY_LOW_MAX)),
+            "순위": r.get("rank", len(rows) + 1),
+            "기체": r["gas"],
+            "O": r["composition"]["O"],
+            "F": r["composition"]["F"],
+            "OH": r["composition"]["OH"],
+            "예측 (eV)": r["mean"],
+            "std (eV)": r["std"],
+            "Unc 수준": r["uncertainty_level"],
+        })
+    if rows:
+        df = pd.DataFrame(rows)
+        csv = df.to_csv(index=False)
+        st.download_button(
+            "🔬 DFT 후보 CSV 다운로드",
+            data=csv,
+            file_name=f"dft_rec_{datetime.datetime.now().strftime('%Y%m%d-%H%M%S')}.csv",
+            mime="text/csv",
+        )
+    else:
+        st.warning("다운로드할 DFT 추천 결과가 없습니다.")
+
+
 def download_promise_csv(record):
     rows = []
     for r in record["results"]:
