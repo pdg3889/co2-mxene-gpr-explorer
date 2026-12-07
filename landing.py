@@ -447,7 +447,7 @@ footer {{ background: {C_BG}; border-top: 1px solid rgba(120,210,160,0.2); paddi
 }}
     <style>
     /* 대시보드 전환 버튼 스타일 (연두색) */
-    .dashboard-start-btn {
+    .dashboard-start-btn {{
         display: inline-flex !important;
         align-items: center !important;
         gap: 0.5rem !important;
@@ -461,11 +461,11 @@ footer {{ background: {C_BG}; border-top: 1px solid rgba(120,210,160,0.2); paddi
         box-shadow: 0 4px 20px rgba(181,243,109,0.35) !important;
         cursor: pointer !important;
         transition: transform 0.2s, box-shadow 0.2s !important;
-    }
-    .dashboard-start-btn:hover {
+    }}
+    .dashboard-start-btn:hover {{
         transform: translateY(-2px) !important;
         box-shadow: 0 8px 30px rgba(181,243,109,0.5) !important;
-    }
+    }}
     </style>
 </style>
 """,
