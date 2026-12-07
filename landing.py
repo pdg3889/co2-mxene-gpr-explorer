@@ -1,5 +1,5 @@
 """
-landing.py - CO₂ MXene Scout 랜딩페이지
+landing.py - CO2 MXene Scout 랜딩페이지
 """
 
 import streamlit as st
@@ -44,7 +44,7 @@ def svg_database():
 def svg_hero_viz_dark():
     """히어로 영역 과학 시각화 SVG"""
 def svg_hero_viz_dark():
-    """히어로 영역 과학 시각화 SVG - CO₂ 포집 소재 탐색 플랫폼"""
+    """히어로 영역 과학 시각화 SVG - CO2 포집 소재 탐색 플랫폼"""
     return '''<svg viewBox="0 0 400 350" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <linearGradient id="bg-glow" x1="0%" y1="0%" x2="100%" y2="100%">
@@ -66,7 +66,7 @@ def svg_hero_viz_dark():
   <rect width="400" height="350" fill="url(#bg-glow)" rx="16"/>
   <rect width="400" height="350" fill="url(#emerald-glow)" opacity="0.6"/>
 
-  <!-- === 좌측: MXene 표면 구조 + CO₂ 분자 === -->
+  <!-- === 좌측: MXene 표면 구조 + CO2 분자 === -->
   <!-- 표면 층 (MXene - 여러 원자층) -->
   <g>
     <!-- 바닥 기판 -->
@@ -105,21 +105,21 @@ def svg_hero_viz_dark():
     <text x="30" y="244" font-size="6" fill="rgba(165,171,179,0.8)" font-family="monospace">(O/F/OH composition)</text>
   </g>
 
-  <!-- CO₂ 분자 (표면에 접근 중) -->
+  <!-- CO2 분자 (표면에 접근 중) -->
   <g>
-    <!-- CO₂: O=C=O 선형 구조 -->
+    <!-- CO2: O=C=O 선형 구조 -->
     <circle cx="130" cy="155" r="7" fill="#4FC3F7" opacity="0.9"/>
     <line x1="130" y1="155" x2="155" y2="155" stroke="#B5F36D" stroke-width="2.5"/>
     <circle cx="160" cy="155" r="7" fill="#4FC3F7" opacity="0.9"/>
 
-    <!-- CO₂ 라벨 -->
-    <text x="125" y="144" font-size="7" fill="{C_EMERALD}" font-family="sans-serif" font-weight="bold">CO₂</text>
+    <!-- CO2 라벨 -->
+    <text x="125" y="144" font-size="7" fill="{C_EMERALD}" font-family="sans-serif" font-weight="bold">CO2</text>
 
     <!-- 점선: 접근 경로 -->
     <line x1="145" y1="165" x2="145" y2="185" stroke="rgba(181,243,109,0.3)" stroke-width="1" stroke-dasharray="3,2"/>
   </g>
 
-  <!-- === 우측 상단: DFT → AI → Prediction 플로우 === -->
+  <!-- === 우측 상단: DFT -> AI -> Prediction 플로우 === -->
   <g>
     <!-- 플로우 박스 -->
     <rect x="220" y="30" width="165" height="120" rx="8" fill="#0D2924" stroke="rgba(120,210,160,0.15)" stroke-width="1"/>
@@ -130,7 +130,7 @@ def svg_hero_viz_dark():
     <text x="270" y="52" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">DFT 계산</text>
     <text x="270" y="63" font-size="6" fill="rgba(165,171,179,0.8)" font-family="sans-serif">흡착 에너지 데이터</text>
 
-    <!-- 화살표 1→2 -->
+    <!-- 화살표 1->2 -->
     <line x1="268" y1="62" x2="290" y2="62" stroke="rgba(181,243,109,0.4)" stroke-width="1.5"/>
     <polygon points="290,59 295,62 290,65" fill="rgba(181,243,109,0.4)"/>
 
@@ -140,7 +140,7 @@ def svg_hero_viz_dark():
     <text x="285" y="80" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">AI 예측 모델</text>
     <text x="285" y="90" font-size="6" fill="rgba(165,171,179,0.8)" font-family="sans-serif">Gaussian Process Regression</text>
 
-    <!-- 화살표 2→3 -->
+    <!-- 화살표 2->3 -->
     <line x1="315" y1="65" x2="340" y2="85" stroke="rgba(181,243,109,0.4)" stroke-width="1.5"/>
     <polygon points="337,82 342,85 337,88" fill="rgba(181,243,109,0.4)"/>
 
@@ -157,24 +157,24 @@ def svg_hero_viz_dark():
   <g>
     <rect x="20" y="295" width="360" height="45" rx="6" fill="#0D2924" stroke="rgba(120,210,160,0.12)" stroke-width="1"/>
 
-    <!-- CO₂ 막대 -->
+    <!-- CO2 막대 -->
     <rect x="50" y="315" width="60" height="20" rx="3" fill="rgba(79,195,247,0.6)"/>
-    <text x="55" y="340" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">CO₂</text>
+    <text x="55" y="340" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">CO2</text>
     <text x="115" y="340" font-size="6.5" fill="{C_EMERALD}" font-family="monospace">-0.84 eV</text>
 
-    <!-- H₂O 막대 -->
+    <!-- H2O 막대 -->
     <rect x="160" y="322" width="60" height="13" rx="3" fill="rgba(124,198,160,0.5)"/>
-    <text x="165" y="340" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">H₂O</text>
+    <text x="165" y="340" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">H2O</text>
     <text x="225" y="340" font-size="6.5" fill="{C_TEXT_SEC}" font-family="monospace">-0.42 eV</text>
 
-    <!-- SO₂ 막대 -->
+    <!-- SO2 막대 -->
     <rect x="270" y="310" width="60" height="25" rx="3" fill="rgba(255,100,100,0.4)"/>
-    <text x="275" y="340" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">SO₂</text>
+    <text x="275" y="340" font-size="7" fill="{C_TEXT}" font-family="sans-serif" font-weight="bold">SO2</text>
     <text x="335" y="340" font-size="6.5" fill="{C_TEXT_SEC}" font-family="monospace">-1.12 eV</text>
   </g>
 
   <!-- 상단 라벨 -->
-  <text x="20" y="22" font-size="7" fill="{C_EMERALD}" font-family="monospace" font-weight="bold" letter-spacing="1">CO₂ CAPTURE · MXENE DISCOVERY</text>
+  <text x="20" y="22" font-size="7" fill="{C_EMERALD}" font-family="monospace" font-weight="bold" letter-spacing="1">CO2 CAPTURE · MXENE DISCOVERY</text>
 
 </svg>''' 
 
@@ -378,7 +378,7 @@ def inject_css():
     border-radius: 14px !important; padding: 1.2rem 1rem !important; text-align: center !important; position: relative !important;
 }}
 .step-card:not(:last-child)::after {{
-    content: '→'; position: absolute; right: -0.75rem; top: 50%;
+    content: '->'; position: absolute; right: -0.75rem; top: 50%;
     transform: translateY(-50%); font-size: 1.5rem; color: {C_EMERALD};
 }}
 .step-num {{
@@ -484,7 +484,7 @@ def render_header():
                         <line x1="26" y1="28" x2="20" y2="20" stroke="rgba(120,210,160,0.4)" stroke-width="1"/>
                     </svg>
                     <span style="font-size:1.5rem;font-weight:800;letter-spacing:-0.03em;color:{C_TEXT}">{BRAND}</span>
-                    <span style="font-size:0.6rem;font-weight:600;color:{C_EMERALD};background:{C_EMERALD_SOFT};border:1px solid rgba(181,243,109,0.3);padding:0.2rem 0.6rem;border-radius:999px;letter-spacing:0.1em;text-transform:uppercase">AI × DFT</span>
+                    <span style="font-size:0.6rem;font-weight:600;color:{C_EMERALD};background:{C_EMERALD_SOFT};border:1px solid rgba(181,243,109,0.3);padding:0.2rem 0.6rem;border-radius:999px;letter-spacing:0.1em;text-transform:uppercase">AI x DFT</span>
                 </div>
             </div>
         </div>
@@ -504,7 +504,7 @@ def render_hero():
             <div style="max-width:1100px;margin:0 auto;padding:0 2rem;display:grid;grid-template-columns:1fr 1fr;gap:4rem;align-items:center;position:relative;z-index:1">
                 <!-- 왼쪽 -->
                 <div style="max-width:520px">
-                    {svg_badge("AI × DFT 기반 소재 탐색 플랫폼", C_PRIMARY_MED)}
+                    {svg_badge("AI x DFT 기반 소재 탐색 플랫폼", C_PRIMARY_MED)}
                     <h1 style="font-size:3.2rem;font-weight:800;line-height:1.1;letter-spacing:-0.03em;margin-bottom:1.5rem">
                         <span style="display:block">DFT 데이터로 예측하는</span>
                         <span style="display:block">더 넓은 소재의 <span style="color:{C_EMERALD}">가능성</span></span>
@@ -523,7 +523,7 @@ def render_hero():
                 <!-- 오른쪽 -->
                 <div style="display:flex;flex-direction:column;align-items:flex-start;gap:1rem">
                     <button id="hero-start-btn" style="display:inline-flex;align-items:center;gap:0.5rem;background:linear-gradient(135deg,#B5F36D,#A8E05A);color:#031A17;border:none;border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:700;text-decoration:none;box-shadow:0 4px 20px rgba(181,243,109,0.3);transition:transform 0.25s,box-shadow 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center;cursor:pointer">
-                        분석 대시보드 시작하기 →
+                        분석 대시보드 시작하기 ->
                     </button>
                     <a href="#problem-solution" style="display:inline-flex;align-items:center;gap:0.5rem;background:transparent;color:{C_TEXT};border:1px solid rgba(120,210,160,0.2);border-radius:10px;padding:0.9rem 2rem;font-size:1rem;font-weight:600;text-decoration:none;transition:border-color 0.25s,color 0.25s;width:100%;max-width:320px;text-align:center;justify-content:center">
                                             작동 방식 알아보기
@@ -612,7 +612,7 @@ def render_features():
                             {svg_database()}
                         </div>
                         <div style="font-size:1.1rem;font-weight:700;margin-bottom:0.6rem">흡착 에너지 예측</div>
-                        <div style="font-size:0.9rem;line-height:1.6;color:{C_TEXT_SEC}">CO₂, H₂O, SO₂ 기체별 <strong>흡착 에너지</strong>를 조성에 따라 예측합니다. GPR 모델의 불확실성을 함께 표시하여 신뢰도 있는 해석을 지원합니다.</div>
+                        <div style="font-size:0.9rem;line-height:1.6;color:{C_TEXT_SEC}">CO2, H2O, SO2 기체별 <strong>흡착 에너지</strong>를 조성에 따라 예측합니다. GPR 모델의 불확실성을 함께 표시하여 신뢰도 있는 해석을 지원합니다.</div>
                     </div>
                     <div style="background:{C_CARD};border:1px solid rgba(120,210,160,0.2);border-radius:16px;padding:1.75rem;position:relative;overflow:hidden;transition:all 0.25s">
                         <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,{C_EMERALD},transparent);opacity:0;transition:opacity 0.3s"></div>
@@ -620,7 +620,7 @@ def render_features():
                             {svg_compass()}
                         </div>
                         <div style="font-size:1.1rem;font-weight:700;margin-bottom:0.6rem">기체별 비교 분석</div>
-                        <div style="font-size:0.9rem;line-height:1.6;color:{C_TEXT_SEC}">3가지 기체(CO₂, H₂O, SO₂)의 흡착 특성을 <strong>동시에 비교</strong>합니다. 조성별로 각 기체의 흡착강도 차이를 확인하여 선택성 있는 소재 설계에 활용합니다.</div>
+                        <div style="font-size:0.9rem;line-height:1.6;color:{C_TEXT_SEC}">3가지 기체(CO2, H2O, SO2)의 흡착 특성을 <strong>동시에 비교</strong>합니다. 조성별로 각 기체의 흡착강도 차이를 확인하여 선택성 있는 소재 설계에 활용합니다.</div>
                     </div>
                     <div style="background:{C_CARD};border:1px solid rgba(120,210,160,0.2);border-radius:16px;padding:1.75rem;position:relative;overflow:hidden;transition:all 0.25s">
                         <div style="position:absolute;top:0;left:0;right:0;height:2px;background:linear-gradient(90deg,transparent,{C_EMERALD},transparent);opacity:0;transition:opacity 0.3s"></div>
@@ -671,7 +671,7 @@ def render_how_it_works():
                     <div class="step-card">
                                             <div class="step-num">4</div>
                         <div class="step-title">기체별 비교</div>
-                        <div class="step-desc">CO₂, H₂O, SO₂ 기체별로<br/>흡착 특성을 비교 분석</div>
+                        <div class="step-desc">CO2, H2O, SO2 기체별로<br/>흡착 특성을 비교 분석</div>
                     </div>
                     <div class="step-card">
                                             <div class="step-num">5</div>
@@ -702,22 +702,22 @@ def render_expected_value():
                 <p style="font-size:1.1rem;color:{C_TEXT_SEC};line-height:1.6;margin-bottom:3rem;max-width:600px">이 플랫폼이 가져올 연구 환경의 변화</p>
                 <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:1rem">
                     <div style="background:{C_CARD};border:1px solid rgba(120,210,160,0.2);border-radius:12px;padding:1.5rem;border-top:2px solid {C_EMERALD}">
-                        <div style="font-size:1.8rem;margin-bottom:0.75rem">⚡</div>
+                        <div style="font-size:1.8rem;margin-bottom:0.75rem">*</div>
                         <div style="font-size:1rem;font-weight:700;margin-bottom:0.5rem">연구 효율성 증대</div>
                         <div style="font-size:0.85rem;line-height:1.6;color:{C_TEXT_SEC}">DFT 계산 없이도 유망한 조성을 미리 탐색하여 <strong>불필요한 계산 부담을 줄이고</strong> 연구 속도를 높입니다.</div>
                     </div>
                     <div style="background:{C_CARD};border:1px solid rgba(120,210,160,0.2);border-radius:12px;padding:1.5rem;border-top:2px solid {C_EMERALD}">
-                        <div style="font-size:1.8rem;margin-bottom:0.75rem">🔬</div>
+                        <div style="font-size:1.8rem;margin-bottom:0.75rem">M</div>
                         <div style="font-size:1rem;font-weight:700;margin-bottom:0.5rem">탐색 범위 확장</div>
                         <div style="font-size:0.85rem;line-height:1.6;color:{C_TEXT_SEC}">한 번의 DFT 계산으로 <strong>수많은 가상 조성</strong>에 대한 예측 결과를 얻어, 더 넓은 소재 공간을 탐색할 수 있습니다.</div>
                     </div>
                     <div style="background:{C_CARD};border:1px solid rgba(120,210,160,0.2);border-radius:12px;padding:1.5rem;border-top:2px solid {C_EMERALD}">
-                        <div style="font-size:1.8rem;margin-bottom:0.75rem">🌱</div>
+                        <div style="font-size:1.8rem;margin-bottom:0.75rem">g</div>
                         <div style="font-size:1rem;font-weight:700;margin-bottom:0.5rem">탄소중립 기술 발전</div>
-                        <div style="font-size:0.85rem;line-height:1.6;color:{C_TEXT_SEC}">CO₂ 포집 소재의 <strong>효율적인 탐색과 개발</strong>을 통해 탄소중립 목표 달성에 기여할 수 있는 기술적 기반을 제공합니다.</div>
+                        <div style="font-size:0.85rem;line-height:1.6;color:{C_TEXT_SEC}">CO2 포집 소재의 <strong>효율적인 탐색과 개발</strong>을 통해 탄소중립 목표 달성에 기여할 수 있는 기술적 기반을 제공합니다.</div>
                     </div>
                     <div style="background:{C_CARD};border:1px solid rgba(120,210,160,0.2);border-radius:12px;padding:1.5rem;border-top:2px solid {C_EMERALD}">
-                        <div style="font-size:1.8rem;margin-bottom:0.75rem">🤝</div>
+                        <div style="font-size:1.8rem;margin-bottom:0.75rem">h</div>
                         <div style="font-size:1rem;font-weight:700;margin-bottom:0.5rem">실험-DFT 상호보완</div>
                         <div style="font-size:0.85rem;line-height:1.6;color:{C_TEXT_SEC}">실험과 DFT를 <strong>대체하지 않고 상호보완</strong>하는 AI 도구로, 연구자의 판단을 돕는 보조 역할을 수행합니다.</div>
                     </div>
@@ -768,7 +768,7 @@ def render_footer():
                             <line x1="26" y1="28" x2="20" y2="20" stroke="rgba(120,210,160,0.4)" stroke-width="1"/>
                         </svg>
                         <span style="font-size:1.2rem;font-weight:700;color:{C_TEXT}">{BRAND}</span>
-                        <span style="font-size:0.55rem;font-weight:600;color:{C_EMERALD};background:{C_EMERALD_SOFT};border:1px solid rgba(181,243,109,0.3);padding:0.15rem 0.5rem;border-radius:999px;letter-spacing:0.1em;text-transform:uppercase">AI × DFT</span>
+                        <span style="font-size:0.55rem;font-weight:600;color:{C_EMERALD};background:{C_EMERALD_SOFT};border:1px solid rgba(181,243,109,0.3);padding:0.15rem 0.5rem;border-radius:999px;letter-spacing:0.1em;text-transform:uppercase">AI x DFT</span>
                     </div>
                     <div style="display:flex;gap:2rem;font-size:0.9rem">
                         <a href="#" style="color:{C_TEXT_SEC};text-decoration:none;transition:color 0.2s">대시보드</a>
@@ -790,8 +790,8 @@ def render_footer():
 # ============================================================
 def main():
     st.set_page_config(
-        page_title=f"{BRAND} - CO₂ 포집 소재 탐색 플랫폼",
-        page_icon="🌍",
+        page_title=f"{BRAND} - CO2 포집 소재 탐색 플랫폼",
+        page_icon="E",
         layout="wide",
         initial_sidebar_state="collapsed",
     )
