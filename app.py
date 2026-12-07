@@ -1123,7 +1123,7 @@ def render_model_status():
             gas_name_kr = {"CO2": "이산화탄소(CO₂)", "H2O": "물(H₂O)", "SO2": "이산화황(SO₂)"}[gas]
             st.markdown(
                 f'<p style="color:#FFFFFF;font-size:0.9rem;margin-bottom:0.5rem">'
-                f'<b>{gas_name_kr} 흡착에너지</b> — DFT로 계산한 {len(labels)}개 학습 조성의 '
+                f'<b>{gas_name_kr} 흡착에너지</b> — DFT로 계산한 {len(y)}개 학습 조성의 '
                 f'흡착에너지(eV) 분포. 음수(녹색)는 유리한 흡착, 양수(적색)는 불리한 흡착.</p>',
                 unsafe_allow_html=True,
             )
@@ -1786,7 +1786,7 @@ def render_recommend_dft():
                     st.markdown(f"**이유:** {r['reason']}")
 
         st.markdown("---", unsafe_allow_html=True)
-        st.markdown(f"방식 2: Uncertainty 중심 추천 (임계값 ≥ {threshold_std} eV)", unsafe_allow_html=True)
+        st.markdown(f"방식 2: Uncertainty 중심 추천 (임계값 ≥ {st.session_state.get("threshold_std", model.UNCERTAINTY_LOW_MAX)} eV)", unsafe_allow_html=True)
 
         if not unc_results:
             st.warning("Uncertainty 중심 추천 결과를 생성할 수 없습니다. 임계값을 낮춰보세요.")
@@ -2017,7 +2017,7 @@ def download_promise_csv(record):
             "rel_H₂O (eV)": r["rel_h2o"],
             "rel_SO₂ (eV)": r["rel_so2"],
             "점수": r["score"],
-            "가중치_w_sel": record.get("w_sel", w_sel),
+            "가중치_w_sel": record.get("w_sel", st.session_state.get("w_sel", model.DEFAULT_W_SEL)),
             "가중치_w_unc": record.get("w_unc", st.session_state.get("w_unc", model.DEFAULT_W_UNC)),
         })
     df = pd.DataFrame(rows)
@@ -2089,7 +2089,7 @@ def generate_promise_csv(all_results):
                     "rel_H₂O": rec["rel_h2o"],
                     "rel_SO₂": rec["rel_so2"],
                     "점수": rec["score"],
-                    "w_sel": r.get("w_sel", w_sel),
+                    "w_sel": r.get("w_sel", st.session_state.get("w_sel", model.DEFAULT_W_SEL)),
                     "w_unc": r.get("w_unc", st.session_state.get("w_unc", model.DEFAULT_W_UNC)),
                 })
     if rows:
@@ -2120,7 +2120,7 @@ def generate_dft_csv(all_results):
                 rows.append({
                     "timestamp": e["timestamp"],
                     "방식": "Uncertainty 중심",
-                    "threshold": r.get("threshold_std", threshold_std),
+                    "threshold": r.get("threshold_std", st.session_state.get("threshold_std", model.UNCERTAINTY_LOW_MAX)),
                     "순위": rec.get("rank", rows.count({"방식": "Uncertainty 중심"}) + 1),
                     "기체": rec["gas"],
                     "O": rec["composition"]["O"],
